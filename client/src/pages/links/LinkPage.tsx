@@ -19,6 +19,7 @@ import {
 import { Button, ButtonLink } from '../../components/Button';
 import { CopyButton } from '../../components/CopyButton';
 import { DataTable, type Column } from '../../components/DataTable';
+import { OwnerLoadError } from '../../components/OwnerLoadError';
 import { OwnerShell } from '../../components/OwnerShell';
 import { PagesReachedMeter } from '../../components/PagesReachedMeter';
 import { StatTile } from '../../components/StatTile';
@@ -209,7 +210,9 @@ export default function LinkPage() {
   if (query.isPending) {
     content = <LoadingState label="Loading the link…" />;
   } else if (query.isError) {
-    content = <ErrorState title="This link didn't load" message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
+    content = (
+      <OwnerLoadError kind="link" title="This link didn't load" error={query.error} onRetry={() => void query.refetch()} />
+    );
   } else {
     const { link, uniqueViewers, reachedLastPage, document } = query.data;
     const url = shareUrl(link.slug);

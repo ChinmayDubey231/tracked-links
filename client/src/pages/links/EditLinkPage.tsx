@@ -3,8 +3,9 @@ import { useNavigate, useParams } from 'react-router';
 import { countLabel } from '@tracked-links/shared';
 import { Button } from '../../components/Button';
 import { CopyButton } from '../../components/CopyButton';
+import { OwnerLoadError } from '../../components/OwnerLoadError';
 import { OwnerShell } from '../../components/OwnerShell';
-import { ErrorState, FormAlert, LoadingState } from '../../components/States';
+import { FormAlert, LoadingState } from '../../components/States';
 import { SubHeader } from '../../components/SubHeader';
 import { errorMessage } from '../../lib/api';
 import { shareUrl } from '../../lib/config';
@@ -46,7 +47,7 @@ export default function EditLinkPage() {
   if (query.isError) {
     return (
       <OwnerShell subHeader={subHeader}>
-        <ErrorState title="This link didn't load" message={errorMessage(query.error)} onRetry={() => void query.refetch()} />
+        <OwnerLoadError kind="link" title="This link didn't load" error={query.error} onRetry={() => void query.refetch()} />
       </OwnerShell>
     );
   }

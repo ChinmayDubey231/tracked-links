@@ -4,10 +4,10 @@ import { linkSettingsSummary, type LinkSummary } from '@tracked-links/shared';
 import { Button, ButtonLink } from '../../components/Button';
 import { CopyButton } from '../../components/CopyButton';
 import { useIsDemo } from '../../components/Demo';
+import { OwnerLoadError } from '../../components/OwnerLoadError';
 import { OwnerShell } from '../../components/OwnerShell';
-import { ErrorState, LoadingState } from '../../components/States';
+import { LoadingState } from '../../components/States';
 import { SubHeader } from '../../components/SubHeader';
-import { errorMessage } from '../../lib/api';
 import { shareUrl } from '../../lib/config';
 import { useCreateLink } from '../../lib/links';
 import { usePageTitle } from '../../lib/usePageTitle';
@@ -46,7 +46,7 @@ export default function NewLinkPage() {
   if (doc.isError) {
     return (
       <OwnerShell subHeader={subHeader}>
-        <ErrorState title="This document didn't load" message={errorMessage(doc.error)} onRetry={() => void doc.refetch()} />
+        <OwnerLoadError kind="document" title="This document didn't load" error={doc.error} onRetry={() => void doc.refetch()} />
       </OwnerShell>
     );
   }
