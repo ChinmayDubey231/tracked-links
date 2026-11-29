@@ -21,6 +21,34 @@ export function setToken(token: string | null) {
   }
 }
 
+/** The account a session token belongs to (its JWT subject), or null when there is none or it can't be read. */
+export function tokenSubject(token: string | null): string | null {
+  const payload = token?.split('.')[1];
+  if (!payload) return null;
+  try {
+    const claims = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))) as { sub?: unknown };
+    return typeof claims.sub === 'string' ? claims.sub : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Calls back when another tab signs in as a different account (a new demo counts) or signs out.
+ * Every tab sends the one stored token, so without this a tab would keep showing the old account's
+ * screens while its requests went out as the new one, and fail with "couldn't find that document".
+ */
+export function onAccountChangeInOtherTab(listener: (signedIn: boolean) => void): () => void {
+  const handle = (event: StorageEvent) => {
+    if (event.key !== TOKEN_KEY) return;
+    // Logging in again as the same account only replaces the token: nothing to do.
+    if (tokenSubject(event.oldValue) === tokenSubject(event.newValue)) return;
+    listener(event.newValue !== null);
+  };
+  window.addEventListener('storage', handle);
+  return () => window.removeEventListener('storage', handle);
+}
+
 /* Lets the auth context know when the API rejects the session. */
 type Listener = () => void;
 const unauthorizedListeners = new Set<Listener>();
