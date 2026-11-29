@@ -12,12 +12,13 @@ import {
 } from '@tracked-links/shared';
 import { ButtonLink } from '../../components/Button';
 import { useIsDemo } from '../../components/Demo';
+import { OwnerLoadError } from '../../components/OwnerLoadError';
 import { OwnerShell } from '../../components/OwnerShell';
 import { StatTile } from '../../components/StatTile';
-import { ErrorState, LoadingState } from '../../components/States';
+import { LoadingState } from '../../components/States';
 import { SubHeader } from '../../components/SubHeader';
 import { parseRange, useDocumentAnalytics } from '../../lib/analytics';
-import { api, errorMessage } from '../../lib/api';
+import { api } from '../../lib/api';
 import { cx } from '../../lib/cx';
 import { useFileReplace } from '../../lib/upload';
 import { usePageTitle } from '../../lib/usePageTitle';
@@ -134,7 +135,12 @@ export default function DocumentPage() {
   let content;
   if (!data) {
     content = query.isError ? (
-      <ErrorState title="This document didn't load" message={errorMessage(query.error)} onRetry={() => void query.refetch()} />
+      <OwnerLoadError
+        kind="document"
+        title="This document didn't load"
+        error={query.error}
+        onRetry={() => void query.refetch()}
+      />
     ) : (
       <LoadingState label="Loading the document’s analytics…" />
     );

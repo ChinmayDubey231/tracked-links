@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { Navigate, useLocation } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import type { AuthResponse, MeResponse, PublicUser } from '@tracked-links/shared';
-import { api, getToken, onUnauthorized, setToken } from './api';
+import { api, getToken, onAccountChangeInOtherTab, onUnauthorized, setToken } from './api';
 import { LoadingState } from '../components/States';
 
 type Status = 'loading' | 'authenticated' | 'anonymous';
@@ -49,6 +49,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         queryClient.clear();
       }),
     [queryClient],
+  );
+
+  // Another tab switched account or signed out. A full reload starts this tab cleanly in the new
+  // session (no cached data from the old one). Owner screens go to the new account's documents,
+  // since the old account's ids don't open there. A shared link being read is left alone.
+  useEffect(
+    () =>
+      onAccountChangeInOtherTab((signedIn) => {
+        const path = window.location.pathname;
+        if (path.startsWith('/v/')) return;
+        const ownerScreen = path.startsWith('/documents') || path.startsWith('/links');
+        if (signedIn && ownerScreen) window.location.replace('/documents');
+        else window.location.reload();
+      }),
+    [],
   );
 
   const finish = useCallback((response: AuthResponse) => {
