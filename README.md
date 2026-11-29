@@ -2,7 +2,11 @@
 
 Upload a PDF (usually a resume), create a separate share link for each place you send it, and see how each link gets read: opens, time per page, pages reached and device. Viewers never need an account.
 
-> Build status: **all four phases are built and live at [trackedlinks.vercel.app](https://trackedlinks.vercel.app).** What's left is recording a demo GIF. See [Build progress](#build-progress).
+> Build status: **all four phases are built and live at [trackedlinks.vercel.app](https://trackedlinks.vercel.app).** See [Build progress](#build-progress).
+
+![Demo: starting the demo account, opening a resume's reading heatmap, creating a link, a recruiter reading it in a private window, and the visit showing on the link's page](docs/demo.gif)
+
+The recording uses the live site's [demo account](#demo-account), so you can try the same steps without signing up.
 
 ## Stack
 
@@ -177,7 +181,7 @@ The code is in `server/src/lib/demo.ts`, with the sample data in `demoTemplate.t
 - [x] **Phase 1, foundations:** monorepo, design tokens, shared components, sign-up / log-in with JWT, upload to private storage, Documents screen with real data and the empty state.
 - [x] **Phase 2, links and viewer:** create, edit and switch off links; link expiry; public viewer with `react-pdf`; email/password gate; access endpoint; heartbeat and beacon tracking.
 - [x] **Phase 3, analytics:** analytics endpoint, Document analytics screen (heatmap, reach, stats, links, recent views), Link views screen with paginated views, "Not opened" follow-up nudge on Documents.
-- [ ] **Phase 4, polish and launch:**
+- [x] **Phase 4, polish and launch:**
   - [x] Replace file, keeping every link's address.
   - [x] First-open email through Resend.
   - [x] Bot filtering on the server.
@@ -186,7 +190,7 @@ The code is in `server/src/lib/demo.ts`, with the sample data in `demoTemplate.t
   - [x] Deployment setup: Render Blueprint, Vercel config, CI, keep-alive ping.
   - [x] Demo account: a private sample sandbox per visitor, deleted after 24 hours.
   - [x] Live deployment: [trackedlinks.vercel.app](https://trackedlinks.vercel.app), with the API on Render.
-  - [ ] Demo GIF.
+  - [x] Demo GIF (above).
 
 ## Design references
 
