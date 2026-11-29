@@ -28,8 +28,8 @@ export default function EditLinkPage() {
         { label: 'Documents', to: '/documents' },
         ...(query.data
           ? [
-              { label: query.data.document.title, to: `/documents/${query.data.document.id}` },
-              { label: query.data.link.label, to: `/links/${query.data.link.id}` },
+              { label: query.data.document.title, to: `/documents/${query.data.document.id}`, icon: 'document' as const },
+              { label: query.data.link.label, to: `/links/${query.data.link.id}`, icon: 'link' as const },
             ]
           : []),
         { label: 'Settings' },

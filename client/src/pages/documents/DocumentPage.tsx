@@ -112,7 +112,7 @@ export default function DocumentPage() {
 
   const subHeader = (
     <SubHeader
-      crumbs={[{ label: 'Documents', to: '/documents' }, { label: data?.document.title ?? 'Document' }]}
+      crumbs={[{ label: 'Documents', to: '/documents' }, { label: data?.document.title ?? 'Document', icon: 'document' }]}
       actions={
         data ? (
           <>

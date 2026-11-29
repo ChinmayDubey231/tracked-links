@@ -30,7 +30,7 @@ export default function NewLinkPage() {
     <SubHeader
       crumbs={[
         { label: 'Documents', to: '/documents' },
-        { label: doc.data?.title ?? 'Document', to: `/documents/${id}` },
+        { label: doc.data?.title ?? 'Document', to: `/documents/${id}`, icon: 'document' },
         { label: 'New link' },
       ]}
     />
