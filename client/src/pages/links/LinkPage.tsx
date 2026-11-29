@@ -190,8 +190,8 @@ export default function LinkPage() {
     <SubHeader
       crumbs={[
         { label: 'Documents', to: '/documents' },
-        ...(data ? [{ label: data.document.title, to: `/documents/${data.document.id}` }] : []),
-        { label: data?.link.label ?? 'Link' },
+        ...(data ? [{ label: data.document.title, to: `/documents/${data.document.id}`, icon: 'document' as const }] : []),
+        { label: data?.link.label ?? 'Link', icon: 'link' },
       ]}
       actions={
         data ? (
