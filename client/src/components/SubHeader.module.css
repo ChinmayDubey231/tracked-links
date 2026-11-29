@@ -6,12 +6,17 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-3) var(--space-6);
+}
+
+/* Shares the row with the actions while it can keep 240px; below that the actions wrap underneath. */
+.nav {
+  flex: 1 1 0;
+  min-width: min(100%, 240px);
 }
 
 .crumbs {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   margin: 0;
   padding: 0;
@@ -19,34 +24,94 @@
   font-weight: 500;
   font-size: var(--text-small);
   color: var(--color-muted);
-  min-width: 0;
 }
 
 .crumbs li {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   min-width: 0;
 }
 
-.sep {
-  padding: 0 0.35em;
+/*
+ * When the trail is too long, only the first crumb after "Documents" (the document, whose title is
+ * usually a long file name) gives up space. Later crumbs and the current page keep their full width
+ * unless they are unusually long themselves. With nothing before it to shorten, the current page
+ * takes whatever room there is.
+ */
+.root {
+  flex: none;
 }
 
-.crumbs a {
+.ancestor {
+  flex: 0 1 auto;
+  min-width: 5.5em;
+}
+
+.ancestor ~ .ancestor {
+  flex: none;
+  min-width: 0;
+  max-width: 35%;
+}
+
+.currentItem {
+  flex: 0 1 auto;
+}
+
+.ancestor ~ .currentItem {
+  flex: none;
+  max-width: 50%;
+}
+
+.sep {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0 6px;
+  color: var(--color-input-border);
+}
+
+.link,
+.current {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
+  min-width: 0;
   min-height: var(--touch-target);
+}
+
+.link {
   color: var(--color-muted);
   text-decoration: none;
 }
 
-.crumbs a:hover {
-  color: var(--color-ink);
+.link:hover {
+  color: var(--color-brand-text);
+}
+
+.link:hover .label {
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .current {
-  overflow-wrap: anywhere;
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ancestor .label {
+  max-width: 36ch;
+}
+
+.icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
 }
 
 .actions {
@@ -54,4 +119,18 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
+}
+
+@media (max-width: 640px) {
+  .sep {
+    margin: 0 4px;
+  }
+
+  .crumbs .dropOnPhone {
+    display: none;
+  }
+
+  .dropOnPhone + li .sep {
+    display: none;
+  }
 }
