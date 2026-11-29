@@ -13,6 +13,12 @@ export interface Crumb {
 /** Long labels are cut short with an ellipsis; the full one shows on hover. */
 const TOOLTIP_FROM = 24;
 
+/** The document icon already says it's a PDF, so a document crumb leaves off the ".pdf". */
+function crumbText(crumb: Crumb): string {
+  if (crumb.icon !== 'document') return crumb.label;
+  return crumb.label.replace(/\.pdf$/i, '').trimEnd() || crumb.label;
+}
+
 /**
  * Breadcrumb on the left, page actions on the right. The trail stays on one line: long names are
  * shortened (the document's first, then the current page's) instead of wrapping.
@@ -26,13 +32,15 @@ export function SubHeader({ crumbs, actions }: { crumbs: Crumb[]; actions?: Reac
         <ol className={styles.crumbs}>
           {crumbs.map((crumb, index) => {
             const isLast = index === crumbs.length - 1;
+            const text = crumbText(crumb);
             const content = (
               <>
                 {crumb.icon && <CrumbIcon kind={crumb.icon} />}
-                <span className={styles.label}>{crumb.label}</span>
+                <span className={styles.label}>{text}</span>
               </>
             );
-            const title = crumb.label.length >= TOOLTIP_FROM ? crumb.label : undefined;
+            // The tooltip gives the full name, extension included.
+            const title = text.length >= TOOLTIP_FROM ? crumb.label : undefined;
             return (
               <li
                 key={`${crumb.label}-${index}`}
