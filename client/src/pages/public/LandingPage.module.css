@@ -833,8 +833,8 @@
 }
 
 .stateOpened {
-  background: var(--color-heat-1);
-  color: var(--color-accent-link-hover);
+  background: var(--color-warn-tint);
+  color: var(--color-warn-text);
 }
 
 .stateRead {

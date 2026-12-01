@@ -31,9 +31,10 @@
   background: var(--color-surface);
 }
 
+/* Pages reached are progress, not heat, so they use the brand green. */
 .reached {
-  border-color: var(--color-heat);
-  background: var(--color-heat);
+  border-color: var(--color-brand);
+  background: var(--color-brand);
 }
 
 .bar {
@@ -45,7 +46,7 @@
 
 .barFill {
   height: 100%;
-  background: var(--color-heat);
+  background: var(--color-brand);
 }
 
 .meterText {

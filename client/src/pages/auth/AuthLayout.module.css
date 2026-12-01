@@ -178,12 +178,12 @@
   min-height: var(--touch-target);
   margin-left: 6px;
   font-weight: 600;
-  color: var(--color-accent-link);
+  color: var(--color-brand-text);
   text-decoration: none;
 }
 
 .switch a:hover {
-  color: var(--color-accent-link-hover);
+  color: var(--color-brand-hover);
   text-decoration: underline;
 }
 

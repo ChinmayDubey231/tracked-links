@@ -34,11 +34,11 @@
   font-weight: 600;
 }
 
-/* Dark red on the lightest heat tint: 8:1. */
+/* Amber, not red: stopping early is worth a look, not an error. */
 .stopped {
-  border-color: var(--color-heat-1);
-  background: var(--color-heat-1);
-  color: var(--color-accent-link-hover);
+  border-color: var(--color-warn-border);
+  background: var(--color-warn-tint);
+  color: var(--color-warn-text);
   font-weight: 600;
 }
 
