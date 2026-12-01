@@ -13,6 +13,7 @@
   --text-section: 44px;    /* landing sections, 800 */
   --text-auth-title: 40px; /* log in / sign up */
   --text-page-title: 32px; /* app headlines, 600 */
+  --text-headline: 34px;   /* owner screen headlines, 700 (2026-12 redesign); 28px on phones */
   --text-stat: 28px;
   --text-stat-lg: 24px;
   --text-card-title: 20px;
@@ -30,6 +31,8 @@
   /* Colour */
   --color-ink: #101418;
   --color-ink-strong: #15171A;
+  /* Landing lead text, and the dark button's hover. 12.6:1 on white. */
+  --color-ink-soft: #2A333C;
   --color-muted: #4A5460;
   --color-surface: #FFFFFF;
   --color-page: #F6F8FA;

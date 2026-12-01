@@ -39,6 +39,18 @@
   color: var(--color-ink);
 }
 
+.dark {
+  border: 1px solid var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.dark:hover {
+  border-color: var(--color-ink-soft);
+  background: var(--color-ink-soft);
+  color: var(--color-surface);
+}
+
 .lg {
   min-height: var(--control-height-lg);
   padding: 0 22px;
@@ -52,6 +64,23 @@
 .button:disabled {
   cursor: not-allowed;
   opacity: 0.65;
+}
+
+/* Unavailable but still focusable, so its explanation (aria-describedby) can be reached. */
+.button[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.primary[aria-disabled='true']:hover {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+}
+
+.icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
 }
 
 .button[aria-busy='true'] {

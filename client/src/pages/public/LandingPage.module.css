@@ -853,14 +853,10 @@
   color: var(--color-muted);
 }
 
-/* The table card has only a bottom border; on a white band it needs a full one. */
 .tableWrap {
   flex: 1 1 520px;
   min-width: 0;
   align-self: flex-start;
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-card);
-  overflow: hidden;
 }
 
 .linkPath {

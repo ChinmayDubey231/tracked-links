@@ -4,8 +4,8 @@ import { cx } from '../lib/cx';
 import styles from './Button.module.css';
 
 interface StyleProps {
-  /** primary: brand fill. secondary: white with an ink border. */
-  variant?: 'primary' | 'secondary';
+  /** primary: brand fill. secondary: white with an ink border. dark: ink fill. */
+  variant?: 'primary' | 'secondary' | 'dark';
   /** md is 44px tall, lg is 48px. */
   size?: 'md' | 'lg';
   block?: boolean;
@@ -43,4 +43,22 @@ export function Button({
 /** A router link styled as a button. */
 export function ButtonLink({ variant, size, block, className, ...rest }: StyleProps & LinkProps) {
   return <Link className={classes({ variant, size, block }, className)} {...rest} />;
+}
+
+/** 18px icons for buttons, drawn with the text colour. */
+export function UploadIcon() {
+  return (
+    <svg className={styles.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 16V4M6 10l6-6 6 6M4 20h16" />
+    </svg>
+  );
+}
+
+export function CopyIcon() {
+  return (
+    <svg className={styles.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="9" y="9" width="12" height="12" rx="2" />
+      <path d="M5 15V5a2 2 0 0 1 2-2h8" />
+    </svg>
+  );
 }
