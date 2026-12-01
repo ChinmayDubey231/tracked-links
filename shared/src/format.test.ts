@@ -51,9 +51,17 @@ describe('countPhrase', () => {
 describe('formatDuration', () => {
   it('matches the design format', () => {
     expect(formatDuration(102_000)).toBe('1m 42s');
-    expect(formatDuration(38_000)).toBe('0m 38s');
+    expect(formatDuration(66_000)).toBe('1m 06s');
     expect(formatDuration(185_000)).toBe('3m 05s');
     expect(formatDuration(3_900_000)).toBe('1h 05m');
+  });
+
+  it('shows times under a minute in seconds only', () => {
+    expect(formatDuration(38_000)).toBe('38s');
+    expect(formatDuration(54_000)).toBe('54s');
+    expect(formatDuration(0)).toBe('0s');
+    // Rounds to the nearest second first, so 59.6 s is a whole minute.
+    expect(formatDuration(59_600)).toBe('1m 00s');
   });
 
   it('shows a dash for missing values', () => {

@@ -49,10 +49,11 @@ function pad2(n: number): string {
   return n.toString().padStart(2, '0');
 }
 
-/** Reading time as "1m 42s", "0m 38s" or "1h 05m". Missing values become an em dash. */
+/** Reading time as "38s", "1m 42s" or "1h 05m". Missing values become an em dash. */
 export function formatDuration(ms: number | null | undefined): string {
   if (ms == null || !Number.isFinite(ms) || ms < 0) return '—';
   const totalSeconds = Math.round(ms / 1000);
+  if (totalSeconds < 60) return `${totalSeconds}s`;
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
@@ -60,11 +61,9 @@ export function formatDuration(ms: number | null | undefined): string {
   return `${minutes}m ${pad2(seconds)}s`;
 }
 
-/** Short per-page times: "48s" under a minute, otherwise the same as formatDuration. */
+/** Per-page times: "48s", "1m 15s". The same output as formatDuration. */
 export function formatSeconds(ms: number | null | undefined): string {
-  if (ms == null || !Number.isFinite(ms) || ms < 0) return '—';
-  const seconds = Math.round(ms / 1000);
-  return seconds < 60 ? `${seconds}s` : formatDuration(ms);
+  return formatDuration(ms);
 }
 
 /** "412 KB", "2.4 MB". */
