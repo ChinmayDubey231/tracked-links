@@ -111,6 +111,13 @@ export function relativeTime(value: DateInput, now: Date = new Date()): string {
   return formatDate(date, { withYear: date.getFullYear() !== now.getFullYear() });
 }
 
+/** relativeTime() for narrow columns: "5 min ago", "2h ago"; days and dates stay as they are. */
+export function relativeTimeShort(value: DateInput, now: Date = new Date()): string {
+  return relativeTime(value, now)
+    .replace(/^(\d+) minutes? ago$/, '$1 min ago')
+    .replace(/^(\d+) hours? ago$/, '$1h ago');
+}
+
 /** True when relativeTime() fell back to a calendar date. */
 function isCalendarDate(relative: string): boolean {
   return /^\d/.test(relative) && !relative.endsWith('ago');
@@ -189,23 +196,24 @@ export function notOpenedDetail(createdAt: DateInput, now: Date = new Date()): s
   return dueForFollowUp(createdAt, now) ? `${sent} Time for a follow-up?` : `${sent} No one has opened it yet.`;
 }
 
+/** "2 hours ago, on CV.pdf", or "on 28 Oct, for CV.pdf" so a date doesn't read "on … on". */
+function whenOnDocument(when: string, documentTitle: string): string {
+  return `${when}, ${when.startsWith('on ') ? 'for' : 'on'} ${documentTitle}`;
+}
+
 /**
- * The Documents nudge card: "1 link hasn’t been opened yet" /
- * "Accenture application, on Resume and projects.pdf, was sent 3 days ago. Time for a follow-up?"
+ * The Documents follow-up row, under "{label} hasn’t been opened":
+ * "Sent 3 days ago, on Resume.pdf. A good time to follow up." Until the link is a day old it only
+ * says when it was sent. `withDocument: false` leaves the document out, for phones.
  */
-export function notOpenedNudge(
-  notOpened: { count: number; oldest: { label: string; documentTitle: string; createdAt: DateInput } },
+export function followUpDetail(
+  oldest: { documentTitle: string; createdAt: DateInput },
+  { withDocument = true }: { withDocument?: boolean } = {},
   now: Date = new Date(),
-) {
-  const { count, oldest } = notOpened;
-  const title = `${countLabel(count, 'link')} ${count === 1 ? 'hasn’t' : 'haven’t'} been opened yet`;
-  const sent = `was sent ${relativeTimeInSentence(oldest.createdAt, now)}.`;
-  const followUp = dueForFollowUp(oldest.createdAt, now) ? ' Time for a follow-up?' : '';
-  const detail =
-    count === 1
-      ? `${oldest.label}, on ${oldest.documentTitle}, ${sent}${followUp}`
-      : `The oldest, ${oldest.label} on ${oldest.documentTitle}, ${sent}${followUp}`;
-  return { title, detail };
+): string {
+  const when = relativeTimeInSentence(oldest.createdAt, now);
+  const sent = `Sent ${withDocument ? whenOnDocument(when, oldest.documentTitle) : when}.`;
+  return dueForFollowUp(oldest.createdAt, now) ? `${sent} A good time to follow up.` : sent;
 }
 
 /** "Desktop, Chrome, Windows", leaving out whatever wasn't recognised. */
@@ -261,19 +269,19 @@ export interface DocumentsHeadlineInput {
 
 /**
  * The Documents screen headline:
- * "Three documents, thirty-five views." / "The latest view was 2 hours ago, on Resume.pdf."
+ * "Three documents, thirty-five views." / "Latest view 2 hours ago, on Resume.pdf."
+ * `latestLead` is the sub-line up to the document title ("Latest view 2 hours ago, on"), so the
+ * page can link the title; it is null with no views.
  */
 export function documentsHeadline(totals: DocumentsHeadlineInput, now: Date = new Date()) {
   const views = totals.views === 0 ? 'no views yet' : countPhrase(totals.views, 'view');
   const title = `${capitalize(countPhrase(totals.documents, 'document'))}, ${views}.`;
 
-  let subtitle: string;
   if (!totals.latestView) {
-    subtitle = 'Create a share link and send it. Views show up here as soon as someone opens it.';
-  } else {
-    const when = relativeTimeInSentence(totals.latestView.at, now);
-    const joiner = when.startsWith('on ') ? 'for' : 'on';
-    subtitle = `The latest view was ${when}, ${joiner} ${totals.latestView.documentTitle}.`;
+    const subtitle = 'Create a share link and send it. Views show up here as soon as someone opens it.';
+    return { title, subtitle, latestLead: null };
   }
-  return { title, subtitle };
+  const { documentTitle } = totals.latestView;
+  const sentence = `Latest view ${whenOnDocument(relativeTimeInSentence(totals.latestView.at, now), documentTitle)}`;
+  return { title, subtitle: `${sentence}.`, latestLead: sentence.slice(0, -documentTitle.length).trimEnd() };
 }

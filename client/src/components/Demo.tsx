@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { errorMessage } from '../lib/api';
 import { useAuth } from '../lib/auth';
@@ -95,7 +95,7 @@ function timeLeft(expiresAt: string): string {
 }
 
 /** Leaves the demo for the sign-up form, which is only for signed-out visitors. */
-function useSignUpFromDemo() {
+export function useSignUpFromDemo() {
   const { logout } = useAuth();
   const navigate = useNavigate();
   return () => {
@@ -104,43 +104,37 @@ function useSignUpFromDemo() {
   };
 }
 
-/** The strip under the top bar on every owner screen during a demo. */
+/** A text link that leaves the demo for the sign-up form. A button, since it also signs out. */
+export function DemoSignUpLink({ children, className }: { children: ReactNode; className?: string }) {
+  const signUp = useSignUpFromDemo();
+  return (
+    <button type="button" className={cx(styles.signUpLink, className)} onClick={signUp}>
+      {children}
+    </button>
+  );
+}
+
+/** The strip under the top bar on every owner screen during a demo. Phones get a one-line version. */
 export function DemoBanner() {
   const { user } = useAuth();
-  const signUp = useSignUpFromDemo();
   if (!user?.demoExpiresAt) return null;
+  const deleted = `deleted ${timeLeft(user.demoExpiresAt)}`;
 
   return (
     <aside className={styles.banner} aria-label="Demo account">
       <div className={cx('container', styles.bannerInner)}>
-        <p className={styles.bannerText}>
-          <strong>This is a demo account</strong> with fictional documents. Make links and open them in a private window
-          to see visits tracked. It’s deleted {timeLeft(user.demoExpiresAt)}.
+        <p className={cx(styles.bannerText, styles.wide)}>
+          <strong>Demo account</strong> · fictional documents, {deleted}. Open a link in a private window to see a
+          visit tracked.
         </p>
-        <button type="button" className={styles.bannerAction} onClick={signUp}>
-          Create your own account
-        </button>
+        <p className={cx(styles.bannerText, styles.narrow)}>
+          <strong>Demo</strong> · {deleted}
+        </p>
+        <DemoSignUpLink className={styles.bannerAction}>
+          <span className={styles.wide}>Create your own account</span>
+          <span className={styles.narrow}>Create account</span>
+        </DemoSignUpLink>
       </div>
     </aside>
-  );
-}
-
-/** Stands in for the upload area during a demo. */
-export function DemoUploadNotice() {
-  const signUp = useSignUpFromDemo();
-  return (
-    <section className={styles.notice} aria-labelledby="demo-upload-title">
-      <div className={styles.noticeBody}>
-        <h2 id="demo-upload-title" className={styles.noticeTitle}>
-          Uploading is off in the demo
-        </h2>
-        <p className={styles.noticeText}>
-          These sample documents are fictional. Create a free account to upload and track your own PDFs.
-        </p>
-      </div>
-      <Button variant="secondary" onClick={signUp}>
-        Create an account
-      </Button>
-    </section>
   );
 }
