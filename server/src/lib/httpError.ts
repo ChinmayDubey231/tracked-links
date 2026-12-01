@@ -14,4 +14,4 @@ export class HttpError extends Error {
 }
 
 export const notFound = (what = 'page') =>
-  new HttpError(404, `We couldn't find that ${what}. It may have been deleted.`, { code: 'not_found' });
+  new HttpError(404, `We couldn’t find that ${what}. It may have been deleted.`, { code: 'not_found' });

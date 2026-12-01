@@ -40,7 +40,7 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
   }
 
   if (err instanceof mongoose.Error.CastError) {
-    return send(res, 404, { message: "We couldn't find that item. It may have been deleted.", code: 'not_found' });
+    return send(res, 404, { message: "We couldn’t find that item. It may have been deleted.", code: 'not_found' });
   }
 
   if (err instanceof SyntaxError && 'body' in err) {

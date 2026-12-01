@@ -139,7 +139,7 @@ async function checkUpload(req: Express.Request): Promise<CheckedUpload> {
     throw new HttpError(400, 'Choose a PDF file to upload.', { code: 'no_file' });
   }
   if (!looksLikePdf(pdf.buffer)) {
-    throw new HttpError(415, "This file isn't a PDF. Save or export it as a PDF, then upload it again.", {
+    throw new HttpError(415, "This file isn’t a PDF. Save or export it as a PDF, then upload it again.", {
       code: 'not_pdf',
     });
   }
@@ -148,7 +148,7 @@ async function checkUpload(req: Express.Request): Promise<CheckedUpload> {
   try {
     ({ pageCount } = await readPdfInfo(pdf.buffer));
   } catch {
-    throw new HttpError(422, "We couldn't read this PDF. It may be damaged; export it again and retry.", {
+    throw new HttpError(422, "We couldn’t read this PDF. It may be damaged; export it again and retry.", {
       code: 'unreadable_pdf',
     });
   }

@@ -47,7 +47,7 @@ export default function EditLinkPage() {
   if (query.isError) {
     return (
       <OwnerShell subHeader={subHeader}>
-        <OwnerLoadError kind="link" title="This link didn't load" error={query.error} onRetry={() => void query.refetch()} />
+        <OwnerLoadError kind="link" title="This link didn’t load" error={query.error} onRetry={() => void query.refetch()} />
       </OwnerShell>
     );
   }

@@ -140,7 +140,7 @@ function ViewsTable({ linkId, total, pageCount }: { linkId: string; total: numbe
   if (query.isPending) return <LoadingState label="Loading the views…" />;
   // A failed "Show all" keeps the rows already loaded, so only a failed first page replaces the table.
   if (!query.data) {
-    return <ErrorState title="The views didn't load" message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
+    return <ErrorState title="The views didn’t load" message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
   }
 
   const rows = query.data.pages.flatMap((page) => page.views);
@@ -211,7 +211,7 @@ export default function LinkPage() {
     content = <LoadingState label="Loading the link…" />;
   } else if (query.isError) {
     content = (
-      <OwnerLoadError kind="link" title="This link didn't load" error={query.error} onRetry={() => void query.refetch()} />
+      <OwnerLoadError kind="link" title="This link didn’t load" error={query.error} onRetry={() => void query.refetch()} />
     );
   } else {
     const { link, uniqueViewers, reachedLastPage, document } = query.data;

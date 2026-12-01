@@ -167,7 +167,7 @@ export default function Reader({ slug, access }: { slug: string; access: AccessR
   if (broken) {
     body = (
       <div className={styles.readerMessage}>
-        <ErrorState title="This document didn't load" message="Check your internet connection, then reload the page to try again.">
+        <ErrorState title="This document didn’t load" message="Check your internet connection, then reload the page to try again.">
           <Button variant="secondary" onClick={() => window.location.reload()}>
             Reload the page
           </Button>

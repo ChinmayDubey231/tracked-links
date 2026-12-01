@@ -680,6 +680,7 @@
   font-weight: 600;
   font-size: 22px;
   line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Grows so the reach bars line up when a label wraps onto a second line. */

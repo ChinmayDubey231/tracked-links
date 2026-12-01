@@ -250,6 +250,7 @@
   font-size: var(--text-stat-lg);
   line-height: 32px;
   letter-spacing: -0.2px;
+  font-variant-numeric: tabular-nums;
 }
 
 .pitchText {

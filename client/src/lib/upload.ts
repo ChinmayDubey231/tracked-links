@@ -13,10 +13,10 @@ export type UploadState =
 /** Quick checks before uploading. The server checks the file content again. */
 export function validatePdfFile(file: File): string | null {
   const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
-  if (!isPdf) return `"${file.name}" isn't a PDF. Choose a file that ends in .pdf.`;
-  if (file.size === 0) return `"${file.name}" is empty. Choose another file.`;
+  if (!isPdf) return `“${file.name}” isn’t a PDF. Choose a file that ends in .pdf.`;
+  if (file.size === 0) return `“${file.name}” is empty. Choose another file.`;
   if (file.size > MAX_UPLOAD_BYTES) {
-    return `"${file.name}" is ${formatBytes(file.size)}. The limit is 10 MB: compress the PDF or export a smaller version, then try again.`;
+    return `“${file.name}” is ${formatBytes(file.size)}. The limit is 10 MB: compress the PDF or export a smaller version, then try again.`;
   }
   return null;
 }

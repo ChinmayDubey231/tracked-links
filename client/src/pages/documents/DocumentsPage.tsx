@@ -102,7 +102,7 @@ function NotOpenedCard({ notOpened }: { notOpened: NotOpenedLinks }) {
 
 const STEPS = [
   { title: 'Upload a PDF', hint: 'Start here. Your resume is a good first document.' },
-  { title: 'Make one link per place', hint: 'Label each one, such as "TCS application" or "LinkedIn bio".' },
+  { title: 'Make one link per place', hint: 'Label each one, such as “TCS application” or “LinkedIn bio”.' },
   { title: 'See who read what', hint: 'Opens, devices and reading time per page appear here.' },
 ];
 
@@ -137,7 +137,7 @@ export default function DocumentsPage() {
   } else if (query.isError) {
     content = (
       <ErrorState
-        title="Your documents didn't load"
+        title="Your documents didn’t load"
         message={errorMessage(query.error)}
         onRetry={() => void query.refetch()}
       />

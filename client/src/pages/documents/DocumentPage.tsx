@@ -137,7 +137,7 @@ export default function DocumentPage() {
     content = query.isError ? (
       <OwnerLoadError
         kind="document"
-        title="This document didn't load"
+        title="This document didn’t load"
         error={query.error}
         onRetry={() => void query.refetch()}
       />

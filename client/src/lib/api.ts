@@ -73,7 +73,7 @@ export class ApiError extends Error {
   }
 }
 
-const NETWORK_ERROR = "Can't reach Tracked Links right now. Check your internet connection and try again.";
+const NETWORK_ERROR = "Can’t reach Tracked Links right now. Check your internet connection and try again.";
 
 function toApiError(status: number, body: unknown): ApiError {
   const error = (body as Partial<ApiErrorBody> | null)?.error;
