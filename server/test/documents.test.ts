@@ -20,6 +20,7 @@ describe('POST /documents', () => {
       views: 0,
       linkCount: 0,
       avgReadMs: null,
+      reachedLastPage: null,
     });
     // Storage keys never leave the server; only signed URLs do.
     expect(res.body.document.fileKey).toBeUndefined();
@@ -99,6 +100,36 @@ describe('GET /documents', () => {
       views: 2,
       latestView: { documentTitle: 'First.pdf', at: latest.toISOString() },
     });
+    expect(res.body.documents[0]).toMatchObject({ views: 0, reachedLastPage: null });
+  });
+
+  it('gives the share of views that reached the last page of the version they read', async () => {
+    const owner = await signUp();
+    const uploaded = await uploadPdf(owner.token, 3, 'Resume.pdf');
+    const doc = await DocumentModel.findById(uploaded.body.document.id);
+    const link = await Link.create({ documentId: doc!._id, ownerId: doc!.ownerId, slug: 'reach12345', label: 'TCS' });
+    const pages = (count: number) => Array.from({ length: count }, (_, index) => ({ page: index + 1, durationMs: 5_000 }));
+    const view = (pageCount: number, maxPageReached: number, extra: object = {}) => ({
+      linkId: link._id,
+      documentId: doc!._id,
+      totalDurationMs: 5_000 * maxPageReached,
+      pages: pages(pageCount),
+      maxPageReached,
+      ...extra,
+    });
+    await View.create([
+      view(3, 3),
+      view(3, 1),
+      view(3, 2),
+      // Read in full before the file was replaced with a longer one: still counts as the end.
+      view(2, 2),
+      // Not counted at all: no active time, or a bot.
+      { ...view(3, 3), totalDurationMs: 0 },
+      view(3, 3, { isBot: true }),
+    ]);
+
+    const res = await request(app).get('/documents').set('Authorization', `Bearer ${owner.token}`).expect(200);
+    expect(res.body.documents[0]).toMatchObject({ views: 4, reachedLastPage: 0.5 });
   });
 });
 

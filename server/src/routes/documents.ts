@@ -13,7 +13,14 @@ import {
   type DocumentSummary,
   type SignedFileResponse,
 } from '@tracked-links/shared';
-import { loadDocumentReading, loadLinkStats, loadNotOpened, loadRecentViews } from '../lib/analytics';
+import {
+  loadDocumentReading,
+  loadLinkStats,
+  loadNotOpened,
+  loadRecentViews,
+  reachedTheEnd,
+  round3,
+} from '../lib/analytics';
 import { refuseInDemo } from '../lib/demo';
 import { cleanTitle, isPng, looksLikePdf, readPdfInfo } from '../lib/files';
 import { HttpError } from '../lib/httpError';
@@ -48,11 +55,12 @@ interface DocumentLike {
 interface DocumentStats {
   views: number;
   avgReadMs: number | null;
+  reachedLastPage: number | null;
   lastViewedAt: Date | null;
   linkCount: number;
 }
 
-const EMPTY_STATS: DocumentStats = { views: 0, avgReadMs: null, lastViewedAt: null, linkCount: 0 };
+const EMPTY_STATS: DocumentStats = { views: 0, avgReadMs: null, reachedLastPage: null, lastViewedAt: null, linkCount: 0 };
 
 /** View and link counts for a set of documents, in two aggregate queries. */
 async function loadStats(documentIds: Types.ObjectId[]): Promise<Map<string, DocumentStats>> {
@@ -60,12 +68,14 @@ async function loadStats(documentIds: Types.ObjectId[]): Promise<Map<string, Doc
   if (documentIds.length === 0) return stats;
 
   const [viewRows, linkRows] = await Promise.all([
-    View.aggregate<{ _id: Types.ObjectId; views: number; avgReadMs: number; lastViewedAt: Date }>([
+    View.aggregate<{ _id: Types.ObjectId; views: number; finished: number; avgReadMs: number; lastViewedAt: Date }>([
       { $match: { documentId: { $in: documentIds }, ...countedViewFilter } },
       {
         $group: {
           _id: '$documentId',
           views: { $sum: 1 },
+          // Each view against the version it read, as on the analytics screen.
+          finished: { $sum: { $cond: [reachedTheEnd, 1, 0] } },
           avgReadMs: { $avg: '$totalDurationMs' },
           lastViewedAt: { $max: '$startedAt' },
         },
@@ -82,6 +92,7 @@ async function loadStats(documentIds: Types.ObjectId[]): Promise<Map<string, Doc
       ...EMPTY_STATS,
       views: row.views,
       avgReadMs: Math.round(row.avgReadMs),
+      reachedLastPage: round3(row.finished / row.views),
       lastViewedAt: row.lastViewedAt,
     });
   }
@@ -105,6 +116,7 @@ async function serializeDocument(doc: DocumentLike, stats: DocumentStats = EMPTY
     linkCount: stats.linkCount,
     views: stats.views,
     avgReadMs: stats.avgReadMs,
+    reachedLastPage: stats.reachedLastPage,
     lastViewedAt: stats.lastViewedAt ? stats.lastViewedAt.toISOString() : null,
     thumbnailUrl: thumbnail?.url ?? null,
   };

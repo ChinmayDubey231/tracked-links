@@ -48,6 +48,8 @@ export interface DocumentSummary {
   views: number;
   /** Mean total reading time across those views, or null with no views. */
   avgReadMs: number | null;
+  /** Share of those views (0 to 1) that reached the last page of the version they read; null with no views. */
+  reachedLastPage: number | null;
   lastViewedAt: string | null;
   /** Short-lived signed URL of the first-page image, when one was uploaded. */
   thumbnailUrl: string | null;
@@ -71,6 +73,8 @@ export interface NotOpenedLinks {
   /** The one sent longest ago: the Documents nudge names it. */
   oldest: {
     linkId: string;
+    /** For copying its share URL from the nudge. */
+    slug: string;
     label: string;
     createdAt: string;
     documentId: string;
