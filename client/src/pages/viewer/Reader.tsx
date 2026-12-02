@@ -94,6 +94,8 @@ export default function Reader({ slug, access }: { slug: string; access: AccessR
   const headerRef = useRef<HTMLElement>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
   const [rendered, setRendered] = useState<Set<number>>(() => new Set([1]));
+  // Pages whose canvas has been drawn, or failed to draw; the others show "Loading page N…".
+  const [drawn, setDrawn] = useState<Map<number, 'ok' | 'failed'>>(() => new Map());
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
 
@@ -134,6 +136,11 @@ export default function Reader({ slug, access }: { slug: string; access: AccessR
     },
     [pagesRef],
   );
+
+  const markDrawn = useCallback((page: number, outcome: 'ok' | 'failed') => {
+    setDrawn((old) => (old.get(page) === outcome ? old : new Map(old).set(page, outcome)));
+    if (page === 1) setFirstPageDrawn(true);
+  }, []);
 
   const onLoadSuccess = useCallback(async (pdf: PdfProxy) => {
     const sizes: PageSize[] = [];
@@ -197,7 +204,7 @@ export default function Reader({ slug, access }: { slug: string; access: AccessR
           >
             {pageSizes.map((size, index) => {
               const pageNumber = index + 1;
-              const isFirst = pageNumber === 1;
+              const outcome = drawn.get(pageNumber);
               return (
                 <div
                   key={pageNumber}
@@ -205,6 +212,14 @@ export default function Reader({ slug, access }: { slug: string; access: AccessR
                   className={styles.paper}
                   style={{ width: pageWidth, height: (pageWidth * size.height) / size.width }}
                 >
+                  {/* Under the canvas until the page is drawn, so a page still rendering isn't a blank sheet. */}
+                  {outcome !== 'ok' && (
+                    <span className={styles.pageStatus} aria-hidden="true">
+                      {outcome === 'failed'
+                        ? `Page ${pageNumber} didn’t load. Reload to try again.`
+                        : `Loading page ${pageNumber}…`}
+                    </span>
+                  )}
                   {rendered.has(pageNumber) && (
                     <Page
                       pageNumber={pageNumber}
@@ -213,8 +228,8 @@ export default function Reader({ slug, access }: { slug: string; access: AccessR
                       renderTextLayer
                       renderAnnotationLayer
                       // A page that fails to draw still lets the reader in rather than loading forever.
-                      onRenderSuccess={isFirst ? () => setFirstPageDrawn(true) : undefined}
-                      onRenderError={isFirst ? () => setFirstPageDrawn(true) : undefined}
+                      onRenderSuccess={() => markDrawn(pageNumber, 'ok')}
+                      onRenderError={() => markDrawn(pageNumber, 'failed')}
                     />
                   )}
                 </div>

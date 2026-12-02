@@ -291,6 +291,19 @@
   overflow: hidden;
 }
 
+/* "Loading page 3…" in the middle of a sheet until its page is drawn over it. */
+.pageStatus {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  text-align: center;
+  opacity: 0.8;
+}
+
 .readerMessage {
   max-width: 640px;
   margin: 0 auto;
