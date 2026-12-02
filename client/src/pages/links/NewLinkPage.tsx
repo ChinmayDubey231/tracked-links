@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useParams } from 'react-router';
-import { linkSettingsSummary, type LinkSummary } from '@tracked-links/shared';
+import { linkSettingChips, type LinkSummary } from '@tracked-links/shared';
 import { Button, ButtonLink } from '../../components/Button';
 import { CopyButton } from '../../components/CopyButton';
 import { useIsDemo } from '../../components/Demo';
@@ -8,20 +8,30 @@ import { OwnerLoadError } from '../../components/OwnerLoadError';
 import { OwnerShell } from '../../components/OwnerShell';
 import { LoadingState } from '../../components/States';
 import { SubHeader } from '../../components/SubHeader';
+import { useAuth } from '../../lib/auth';
+import { copyToClipboard } from '../../lib/clipboard';
 import { shareUrl } from '../../lib/config';
+import { cx } from '../../lib/cx';
 import { useCreateLink } from '../../lib/links';
 import { usePageTitle } from '../../lib/usePageTitle';
 import { useDocument } from '../documents/DocumentPage';
 import { LinkForm } from './LinkForm';
 import styles from './LinkPages.module.css';
 
-/** /documents/:id/links/new: create a link, then show it ready to copy. */
+interface Created {
+  link: LinkSummary;
+  /** Whether copying it to the clipboard straight after creating it worked. */
+  copied: boolean;
+}
+
+/** /documents/:id/links/new: create a link, copy it, then show it ready to paste. */
 export default function NewLinkPage() {
   const { id } = useParams();
   const doc = useDocument(id);
   const create = useCreateLink(id);
   const isDemo = useIsDemo();
-  const [created, setCreated] = useState<LinkSummary | null>(null);
+  const { user } = useAuth();
+  const [created, setCreated] = useState<Created | null>(null);
   // Remounts the form for "Create another link", so it starts empty.
   const [formKey, setFormKey] = useState(0);
   usePageTitle(created ? 'Link ready' : 'New link');
@@ -55,33 +65,23 @@ export default function NewLinkPage() {
     <OwnerShell subHeader={subHeader}>
       <div className={styles.layout}>
         {created ? (
-          <ReadyCard
-            link={created}
-            documentId={doc.data.id}
-            onAnother={() => {
-              setCreated(null);
-              setFormKey((key) => key + 1);
-            }}
-          />
-        ) : (
-          <LinkForm
-            key={formKey}
-            title="A new link"
-            intro="One link per place you share the document, so you can tell the readers apart."
-            submitLabel="Create link"
-            cancelTo={`/documents/${doc.data.id}`}
-            onSubmit={async (input) => setCreated(await create.mutateAsync(input))}
-          />
-        )}
-
-        <aside className={styles.aside} aria-label="Share link">
-          {created ? (
-            <>
-              <span className={styles.asideLabel}>Your link is ready to copy</span>
-              <span className={styles.url}>{shareUrl(created.slug)}</span>
+          <>
+            <ReadyCard
+              created={created}
+              documentId={doc.data.id}
+              onAnother={() => {
+                setCreated(null);
+                setFormKey((key) => key + 1);
+              }}
+            />
+            <aside className={styles.aside} aria-label="Share link">
+              <span className={styles.asideLabel}>
+                {created.copied ? 'Copied to your clipboard' : 'Your link is ready to copy'}
+              </span>
+              <span className={styles.url}>{shareUrl(created.link.slug)}</span>
               <div className={styles.asideActions}>
-                <CopyButton text={shareUrl(created.slug)} />
-                <ButtonLink to={`/links/${created.id}`} variant="secondary">
+                <CopyButton text={shareUrl(created.link.slug)} label={created.copied ? 'Copy again' : 'Copy'} />
+                <ButtonLink to={`/links/${created.link.id}`} variant="secondary">
                   Open link page
                 </ButtonLink>
               </div>
@@ -92,38 +92,55 @@ export default function NewLinkPage() {
                   your visit.
                 </span>
               )}
-            </>
-          ) : (
-            <>
-              <span className={styles.asideLabel}>After you create it, the link is ready to copy</span>
-              <span className={styles.urlPending}>{shareUrl('…')}</span>
-              <Button variant="secondary" disabled>
-                Copy
-              </Button>
-            </>
-          )}
-        </aside>
+            </aside>
+          </>
+        ) : (
+          <LinkForm
+            key={formKey}
+            title="A new link"
+            intro="One link per place you share the document, so you can tell the readers apart."
+            submitLabel="Create link"
+            cancelTo={`/documents/${doc.data.id}`}
+            preview={{ ownerName: user?.name ?? 'You', documentTitle: doc.data.title, pageCount: doc.data.pageCount }}
+            asideFooter={<p className={styles.caption}>After you create it, the link is copied and ready to paste.</p>}
+            onSubmit={async (input) => {
+              const link = await create.mutateAsync(input);
+              setCreated({ link, copied: await copyToClipboard(shareUrl(link.slug)) });
+            }}
+          />
+        )}
       </div>
     </OwnerShell>
   );
 }
 
-function ReadyCard({ link, documentId, onAnother }: { link: LinkSummary; documentId: string; onAnother: () => void }) {
+function ReadyCard({ created, documentId, onAnother }: { created: Created; documentId: string; onAnother: () => void }) {
+  const { link, copied } = created;
   const headingRef = useRef<HTMLHeadingElement>(null);
-  // Move focus to the confirmation so screen readers announce it and keyboard users start from it.
+  const detailId = useId();
+  // Move focus to the confirmation so screen readers announce it (with whether it was copied)
+  // and keyboard users start from it.
   useEffect(() => headingRef.current?.focus(), []);
 
   return (
     <section className={styles.card} aria-labelledby="link-ready-title">
       <div className={styles.cardHead}>
-        <h1 id="link-ready-title" ref={headingRef} tabIndex={-1} className={styles.title}>
+        <h1 id="link-ready-title" ref={headingRef} tabIndex={-1} className={styles.title} aria-describedby={detailId}>
           “{link.label}” is ready.
         </h1>
-        <p className={styles.muted}>
-          Copy the link and send it. Views show up on the document as soon as someone opens it.
+        <p id={detailId} className={styles.muted}>
+          {copied
+            ? 'It’s copied to your clipboard: paste it into your message and send it. Views show up on the document as soon as someone opens it.'
+            : 'Copy the link and send it. Views show up on the document as soon as someone opens it.'}
         </p>
       </div>
-      <p>{linkSettingsSummary(link)}</p>
+      <ul className={styles.settingChips} aria-label="Link settings">
+        {linkSettingChips(link).map((chip) => (
+          <li key={chip.text} className={cx(styles.settingChip, chip.on && styles.settingOn)}>
+            {chip.text}
+          </li>
+        ))}
+      </ul>
       <div className={styles.actions}>
         <Button variant="secondary" onClick={onAnother}>
           Create another link

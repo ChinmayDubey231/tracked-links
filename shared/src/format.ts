@@ -231,25 +231,6 @@ export function formatPercent(fraction: number | null | undefined): string {
   return `${Math.round(fraction * 100)}%`;
 }
 
-/**
- * One-line summary of a link's settings, as on the Link views screen:
- * "Email required, no password, download off, expires 30 Nov 2026."
- */
-export function linkSettingsSummary(link: {
-  requireEmail: boolean;
-  hasPassword: boolean;
-  allowDownload: boolean;
-  expiresAt: DateInput | null;
-}): string {
-  const parts = [
-    link.requireEmail ? 'Email required' : 'No email needed',
-    link.hasPassword ? 'password set' : 'no password',
-    link.allowDownload ? 'download on' : 'download off',
-    link.expiresAt ? `expires ${formatDate(link.expiresAt)}` : 'no expiry date',
-  ];
-  return `${parts.join(', ')}.`;
-}
-
 export interface SettingChip {
   text: string;
   /** The link asks for or allows this (brand tint), rather than leaving it out (grey). */

@@ -8,6 +8,7 @@ import { OwnerShell } from '../../components/OwnerShell';
 import { FormAlert, LoadingState } from '../../components/States';
 import { SubHeader } from '../../components/SubHeader';
 import { errorMessage } from '../../lib/api';
+import { useAuth } from '../../lib/auth';
 import { shareUrl } from '../../lib/config';
 import { useDeleteLink, useLink, useUpdateLink } from '../../lib/links';
 import { usePageTitle } from '../../lib/usePageTitle';
@@ -20,6 +21,7 @@ export default function EditLinkPage() {
   const navigate = useNavigate();
   const query = useLink(id);
   const update = useUpdateLink(id);
+  const { user } = useAuth();
   usePageTitle(query.data ? `Settings for ${query.data.link.label}` : 'Link settings');
 
   const subHeader = (
@@ -59,22 +61,25 @@ export default function EditLinkPage() {
         <LinkForm
           link={link}
           title="Link settings"
-          intro="Changes apply to the same address, so there is no need to send the link again."
+          intro="Changes apply to the same address, so there’s no need to send the link again."
           submitLabel="Save changes"
           cancelTo={`/links/${link.id}`}
+          preview={{ ownerName: user?.name ?? 'You', documentTitle: document.title, pageCount: document.pageCount }}
+          asideFooter={
+            <section className={styles.aside} aria-label="This link">
+              <span className={styles.asideLabel}>This link</span>
+              <span className={styles.url}>{shareUrl(link.slug)}</span>
+              <div className={styles.asideActions}>
+                <CopyButton text={shareUrl(link.slug)} />
+              </div>
+              <DeleteLink link={link} onDeleted={() => navigate(`/documents/${document.id}`, { replace: true })} />
+            </section>
+          }
           onSubmit={async (input) => {
             await update.mutateAsync(input);
             navigate(`/links/${link.id}`);
           }}
         />
-        <aside className={styles.aside} aria-label="This link">
-          <span className={styles.asideLabel}>This link</span>
-          <span className={styles.url}>{shareUrl(link.slug)}</span>
-          <div className={styles.asideActions}>
-            <CopyButton text={shareUrl(link.slug)} />
-          </div>
-          <DeleteLink link={link} onDeleted={() => navigate(`/documents/${document.id}`, { replace: true })} />
-        </aside>
       </div>
     </OwnerShell>
   );

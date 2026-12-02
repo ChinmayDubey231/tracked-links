@@ -9,12 +9,21 @@ interface DateFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'ty
 }
 
 /** A labelled date input. The label and hint sit to the left and wrap above on narrow screens. */
-export function DateField({ label, hint, error, id, className, ...rest }: DateFieldProps) {
+export function DateField({
+  label,
+  hint,
+  error,
+  id,
+  className,
+  'aria-describedby': extraDescribedBy,
+  ...rest
+}: DateFieldProps) {
   const autoId = useId();
   const inputId = id ?? autoId;
   const hintId = `${inputId}-hint`;
   const errorId = `${inputId}-error`;
-  const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ') || undefined;
+  const describedBy =
+    [hint ? hintId : null, extraDescribedBy ?? null, error ? errorId : null].filter(Boolean).join(' ') || undefined;
 
   return (
     <div className={cx(styles.dateRow, className)}>
