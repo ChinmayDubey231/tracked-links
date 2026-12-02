@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { copyToClipboard } from '../lib/clipboard';
 import { Button, CopyIcon } from './Button';
 
 type CopyState = 'idle' | 'copied' | 'failed';
@@ -32,13 +33,8 @@ export function CopyButton({
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setState('copied');
-    } catch {
-      // Clipboard blocked (insecure origin, permissions): the address stays visible to copy by hand.
-      setState('failed');
-    }
+    // Clipboard blocked (insecure origin, permissions): the address stays visible to copy by hand.
+    setState((await copyToClipboard(text)) ? 'copied' : 'failed');
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setState('idle'), 3000);
   };
