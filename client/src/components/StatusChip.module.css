@@ -4,14 +4,15 @@
   border: 1px solid var(--color-checkbox-border);
   border-radius: var(--radius-pill);
   color: var(--color-muted);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.5;
   white-space: nowrap;
 }
 
+/* The redesign mockups: 12px, 3px by 10px. */
 .md {
-  padding: 1px 8px;
-  font-size: var(--text-caption);
+  padding: 3px 10px;
+  font-size: var(--text-micro);
 }
 
 .sm {
@@ -20,9 +21,16 @@
 }
 
 .active {
-  border-color: var(--color-brand-tint-border);
+  border-color: var(--color-brand-tint-strong);
   background: var(--color-brand-tint-strong);
   color: var(--color-brand-on-tint);
+}
+
+/* Not opening any more: a quiet grey fill. */
+.expired,
+.off {
+  border-color: var(--color-table-header);
+  background: var(--color-table-header);
 }
 
 /* Reading status (design canvas, 2026-11-14) */
@@ -31,7 +39,6 @@
   border-color: var(--color-brand);
   background: var(--color-brand);
   color: var(--color-surface);
-  font-weight: 600;
 }
 
 /* Amber, not red: stopping early is worth a look, not an error. */
@@ -39,10 +46,9 @@
   border-color: var(--color-warn-border);
   background: var(--color-warn-tint);
   color: var(--color-warn-text);
-  font-weight: 600;
 }
 
 .unopened {
   border-style: dashed;
-  font-weight: 600;
+  background: var(--color-surface);
 }
