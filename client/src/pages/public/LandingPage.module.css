@@ -21,11 +21,6 @@
   color: var(--color-muted);
 }
 
-.caption {
-  color: var(--color-muted);
-  font-size: var(--text-caption);
-}
-
 .strong {
   font-weight: 700;
 }
@@ -36,8 +31,7 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-rule);
+  background: var(--color-table-header);
 }
 
 /* Sections scrolled to by the header links stop just below the pinned header, not underneath it. */
@@ -83,9 +77,9 @@
   align-items: center;
   min-height: var(--touch-target);
   padding: 0 10px;
-  color: var(--color-brand-deep);
-  font-weight: 600;
-  font-size: var(--text-small);
+  color: var(--color-ink);
+  font-weight: 500;
+  font-size: var(--text-body);
   text-decoration: none;
 }
 
@@ -95,12 +89,13 @@
 }
 
 .headerSecondary {
-  border-color: var(--color-brand);
-  color: var(--color-brand-deep);
+  border-color: var(--color-brand-outline);
+  color: var(--color-brand-text);
 }
 
 .headerSecondary:hover {
-  color: var(--color-brand-deep);
+  border-color: var(--color-brand);
+  color: var(--color-brand-text);
 }
 
 .navActions {
@@ -130,9 +125,9 @@
   background: var(--color-brand-tint);
 }
 
-/* One row needs about 800px (logo, three links, two buttons); below that, a Menu button and drop-down
-   keep the pinned header one row tall instead of wrapping to two or three. */
-@media (max-width: 859px) {
+/* One row needs about 680px (logo, three links, Log in); below that, a Menu button and drop-down
+   keep the pinned header one row tall instead of wrapping. */
+@media (max-width: 719px) {
   .menuButton {
     display: inline-flex;
   }
@@ -178,72 +173,83 @@
   border-bottom: 1px solid var(--color-rule);
 }
 
-/* Two thin diagonal rules in the top right corner. */
-.heroLines {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 440px;
-  height: 440px;
-  pointer-events: none;
-}
-
-.heroLines path {
-  stroke: var(--color-brand);
-}
-
 .heroInner {
   position: relative;
   padding-top: var(--space-8);
-  padding-bottom: var(--space-8);
+  padding-bottom: var(--space-14);
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-10);
+}
+
+/* The copy on the left, the art (with its rings) spanning the rows on the right. */
+.heroGrid {
+  display: grid;
+  /* Proportional, so the art shrinks with the window instead of squeezing the headline. */
+  grid-template-columns: minmax(0, 1.6fr) minmax(220px, 1fr);
+  grid-template-areas:
+    'pill art'
+    'title art'
+    'lead art'
+    'actions art'
+    'facts art';
+  align-items: start;
+  gap: 22px var(--space-12);
+  animation: fadeIn 450ms ease-out both;
 }
 
 .eyebrow {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: var(--space-2) var(--space-4) var(--space-2) 14px;
-  border: 1px solid var(--color-brand-tint-border);
+  grid-area: pill;
+  justify-self: start;
+  padding: 6px var(--space-3);
   border-radius: var(--radius-pill);
   background: var(--color-brand-tint-strong);
-  color: var(--color-brand);
+  color: var(--color-brand-on-tint);
   font-weight: 600;
   font-size: var(--text-small);
   line-height: 20px;
 }
 
-.eyebrowDot {
-  width: 8px;
-  height: 8px;
+.heroArtWrap {
+  grid-area: art;
+  align-self: center;
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+/* Two thin rings behind the art, one solid and one dashed. Decorative. */
+.ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 520px;
+  height: 520px;
+  border: 1px solid var(--color-brand-ring);
   border-radius: 50%;
-  background: var(--color-brand);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
-.heroMain {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-10);
+.ringDashed {
+  width: 380px;
+  height: 380px;
+  border: 1px dashed var(--color-brand-outline);
 }
 
-.heroCopy {
-  flex: 1 1 520px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  animation: fadeIn 450ms ease-out both;
+.heroArt {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
 }
 
 .heroTitle {
+  grid-area: title;
   font-weight: 800;
-  font-size: var(--text-display);
-  line-height: 0.98;
-  letter-spacing: -0.04em;
+  font-size: clamp(48px, 6.2vw, 84px);
+  line-height: 1;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
@@ -252,12 +258,15 @@
 }
 
 .heroLead {
-  font-weight: 600;
-  font-size: 22px;
-  line-height: 32px;
+  grid-area: lead;
+  max-width: 32ch;
+  color: var(--color-ink-soft);
+  font-size: var(--text-card-title);
+  line-height: 1.45;
 }
 
 .heroActions {
+  grid-area: actions;
   display: flex;
   flex-wrap: wrap;
   /* Top-aligned: the demo button can show a note underneath while it starts. */
@@ -267,20 +276,48 @@
 
 .cta {
   min-height: 52px;
-  padding: 0 var(--space-6);
-  font-size: 15px;
+  padding: 0 22px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: var(--text-landing);
 }
 
-.heroNote {
+/* The demo button: a lighter outline than the Button's ink border. */
+.ctaWrap .cta {
+  border-color: var(--color-rule-strong);
+}
+
+.heroFacts {
+  grid-area: facts;
+}
+
+/* The checklist under the buttons; on phones a copy after the sample takes its place. */
+.facts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
   color: var(--color-muted);
   font-size: var(--text-small);
 }
 
-.heroArt {
+.factItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.check {
   flex: none;
-  width: 300px;
-  max-width: 100%;
-  height: auto;
+  width: 16px;
+  height: 16px;
+  color: var(--color-brand);
+}
+
+.heroFactsAfter {
+  display: none;
 }
 
 @keyframes fadeIn {
@@ -303,16 +340,9 @@
 }
 
 .samplesCaption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.samplesTitle {
-  font-weight: 700;
-  font-size: 15px;
+  color: var(--color-muted);
+  font-weight: 600;
+  font-size: var(--text-caption);
 }
 
 .sampleCards {
@@ -323,25 +353,23 @@
 
 .sampleCard {
   min-width: 0;
-  min-height: 268px;
   border: 1px solid var(--color-rule);
-  border-radius: var(--radius-card-lg);
-  padding: var(--space-5) var(--space-6);
+  border-radius: 14px;
+  padding: var(--space-5) 22px;
+  background: var(--color-surface);
   display: flex;
   flex-direction: column;
 }
 
-/* Widths in the ratio of the design, 704 to 392. */
 .sampleRead {
-  flex: 704 1 520px;
-  padding-bottom: var(--space-3);
-  background: var(--color-surface);
+  flex: 1 1 420px;
+  box-shadow: 0 18px 36px -24px rgba(18, 60, 51, 0.35);
 }
 
 .sampleFollow {
-  flex: 392 1 320px;
-  align-items: flex-start;
-  background: var(--color-page);
+  flex: 1 1 420px;
+  gap: 10px;
+  border-color: var(--color-warn-border);
 }
 
 .sampleHead {
@@ -351,36 +379,41 @@
   gap: var(--space-3);
 }
 
+.sampleHeadText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .sampleTitle {
   font-weight: 700;
-  font-size: var(--text-card-title);
-  line-height: 26px;
+  font-size: 17px;
+  line-height: 1.4;
 }
 
 .chipBrand {
   flex: none;
   padding: 3px 10px;
   border-radius: var(--radius-pill);
-  background: var(--color-brand-tint-strong);
-  color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-surface);
   font-weight: 600;
   font-size: var(--text-micro);
   line-height: 20px;
+  white-space: nowrap;
 }
 
 .sampleLabel {
-  margin-top: 6px;
   color: var(--color-muted);
-  font-weight: 600;
   font-size: var(--text-caption);
   line-height: 20px;
 }
 
 .sampleStats {
-  margin-top: var(--space-5);
+  margin-top: var(--space-4);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
-  gap: var(--space-4) var(--space-6);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
   align-items: end;
 }
 
@@ -390,16 +423,11 @@
 }
 
 .sampleNumber {
-  font-weight: 800;
-  font-size: 30px;
-  line-height: 39px;
-  font-variant-numeric: tabular-nums;
-}
-
-.sampleNumberSmall {
   font-weight: 700;
-  font-size: var(--text-stat-lg);
-  line-height: 31px;
+  font-size: 26px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .sampleStatLabel {
@@ -409,7 +437,7 @@
 }
 
 .segments {
-  margin-top: 26px;
+  margin-top: var(--space-4);
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 13px;
@@ -426,92 +454,39 @@
 
 .segmentBar {
   display: block;
-  height: 8px;
-  border-radius: 4px;
+  height: 6px;
+  border-radius: var(--radius-pill);
   background: var(--color-brand);
 }
 
-.sampleFoot {
-  margin-top: var(--space-3);
-  padding-top: 11px;
-  border-top: 1px solid var(--color-rule);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-2);
-  font-size: var(--text-micro);
-  line-height: 20px;
-}
-
-.sampleFootStrong {
-  color: var(--color-brand);
-  font-weight: 600;
-}
-
-.sampleFollowLink {
-  margin-top: 10px;
-  font-weight: 600;
-  font-size: var(--text-small);
-  line-height: 18px;
-}
-
 .chipPlain {
-  margin-top: var(--space-3);
-  padding: 3px 10px;
+  flex: none;
+  padding: 2px 10px;
+  border: 1px dashed var(--color-checkbox-border);
   border-radius: var(--radius-pill);
   background: var(--color-surface);
   color: var(--color-muted);
   font-weight: 600;
   font-size: var(--text-micro);
   line-height: 20px;
+  white-space: nowrap;
 }
 
 .followText {
-  margin-top: 14px;
-  max-width: 344px;
   color: var(--color-muted);
-  font-size: var(--text-caption);
-  line-height: 20px;
 }
 
+/* Looks like the dashboard's button; it is an illustration, hidden from screen readers. */
 .fakeButton {
-  margin-top: 30px;
+  align-self: flex-start;
   display: inline-flex;
   align-items: center;
-  min-height: var(--touch-target);
-  padding: 0 18px;
-  border: 1px solid var(--color-ink);
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--color-rule-strong);
   border-radius: var(--radius-pill);
   font-weight: 600;
   font-size: var(--text-small);
-}
-
-.points {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4) var(--space-10);
-}
-
-.point {
-  flex: 1 1 320px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.pointTitle {
-  font-weight: 700;
-  line-height: 22px;
-}
-
-.pointText {
-  color: var(--color-muted);
-  font-size: var(--text-small);
-  line-height: 22px;
 }
 
 /* Paste it anywhere */
@@ -554,35 +529,6 @@
   background: var(--color-surface);
   border-top: 1px solid var(--color-rule);
   border-bottom: 1px solid var(--color-rule);
-}
-
-.facts {
-  margin: 0;
-  padding-top: 44px;
-  padding-bottom: 44px;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-  gap: var(--space-8);
-}
-
-.fact {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.factValue {
-  font-weight: 800;
-  font-size: 48px;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: var(--color-brand-text);
-}
-
-.factText {
-  color: var(--color-muted);
-  font-size: var(--text-small);
 }
 
 /* Shared section layout */
@@ -982,6 +928,22 @@
   gap: var(--space-7);
 }
 
+/* Heading and sub-line on the left, "View the code" on the right. */
+.stackHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.stackIntro {
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
 .stackTitle {
   font-weight: 800;
   font-size: var(--text-page-title);
@@ -1011,6 +973,10 @@
 .stackText {
   color: var(--color-muted);
   font-size: var(--text-small);
+}
+
+.stackCard .code {
+  margin-top: var(--space-2);
 }
 
 /* Closing call to action */
@@ -1099,15 +1065,95 @@
   color: var(--color-brand-deep);
 }
 
+.closingActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+/* Two classes, so these win over the Button's secondary colours. */
+.closingDemo .outlineOnDark {
+  min-height: 52px;
+  padding: 0 var(--space-6);
+  border-color: var(--color-brand-deep-border);
+  background: transparent;
+  color: var(--color-on-dark);
+  font-weight: 700;
+  font-size: var(--text-landing);
+}
+
+.closingDemo .outlineOnDark:hover {
+  background: var(--color-brand-deep-raised);
+  color: var(--color-on-dark);
+}
+
+/* The demo button's "waking the server" and error notes, readable on the dark band. */
+.closingDemo > span {
+  color: var(--color-on-dark);
+}
+
 /* Phone widths */
 
-@media (max-width: 640px) {
-  .heroLines {
+/* Narrower than two columns: the art shrinks beside the tagline, and the copy runs full width. */
+@media (max-width: 760px) {
+  .heroGrid {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'pill art'
+      'title title'
+      'lead lead'
+      'actions actions';
+    gap: 18px var(--space-3);
+  }
+
+  .eyebrow {
+    align-self: center;
+  }
+
+  .heroArtWrap {
+    width: 104px;
+    margin: -8px -4px -8px 0;
+  }
+
+  .ring,
+  .heroFacts {
     display: none;
   }
 
+  .heroFactsAfter {
+    display: grid;
+    gap: 10px;
+    color: var(--color-ink-soft);
+    font-size: var(--text-body);
+  }
+
+  .heroFactsAfter .check {
+    width: 18px;
+    height: 18px;
+  }
+
+  .heroActions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .ctaWrap {
+    display: flex;
+    max-width: none;
+    align-items: stretch;
+  }
+
+  .cta {
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
   .heroInner {
-    padding-top: var(--space-6);
+    padding-top: 28px;
+    gap: var(--space-6);
   }
 
   .heroTitle {
@@ -1116,12 +1162,7 @@
   }
 
   .heroLead {
-    font-size: 19px;
-    line-height: 28px;
-  }
-
-  .heroArt {
-    width: 220px;
+    font-size: 18px;
   }
 
   .sampleCard,
@@ -1130,11 +1171,6 @@
   }
 
   .sampleNumber {
-    font-size: 26px;
-    line-height: 34px;
-  }
-
-  .sampleNumberSmall {
     font-size: var(--text-card-title);
   }
 
@@ -1151,10 +1187,6 @@
 
   .sectionLead {
     font-size: var(--text-landing);
-  }
-
-  .factValue {
-    font-size: 40px;
   }
 
   .heatmap {
@@ -1183,7 +1215,7 @@
 
 /* Last, so it wins over the animation declarations above. */
 @media (prefers-reduced-motion: reduce) {
-  .heroCopy,
+  .heroGrid,
   .samples {
     animation: none;
   }
