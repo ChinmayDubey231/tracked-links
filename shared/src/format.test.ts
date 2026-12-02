@@ -11,6 +11,7 @@ import {
   formatPercent,
   formatSeconds,
   latestViewSentence,
+  linkSettingChips,
   linkSettingsSummary,
   followUpDetail,
   notOpenedDetail,
@@ -184,6 +185,35 @@ describe('linkSettingsSummary', () => {
   });
 });
 
+describe('linkSettingChips', () => {
+  const now = new Date(2026, 10, 12, 14, 0);
+
+  it('marks what the link asks for or allows', () => {
+    expect(
+      linkSettingChips({ requireEmail: true, hasPassword: false, allowDownload: false, expiresAt: null }, now),
+    ).toEqual([
+      { text: 'Email required', on: true },
+      { text: 'No password', on: false },
+      { text: 'Download off', on: false },
+      { text: 'No expiry', on: false },
+    ]);
+    expect(
+      linkSettingChips(
+        { requireEmail: false, hasPassword: true, allowDownload: true, expiresAt: new Date(2026, 10, 30, 23, 59) },
+        now,
+      ).map((chip) => chip.text),
+    ).toEqual(['No email needed', 'Password set', 'Download allowed', 'Expires 30 Nov 2026']);
+  });
+
+  it('says when the expiry date has passed', () => {
+    const chips = linkSettingChips(
+      { requireEmail: false, hasPassword: false, allowDownload: false, expiresAt: new Date(2026, 10, 2, 23, 59) },
+      now,
+    );
+    expect(chips[3]).toEqual({ text: 'Expired 2 Nov 2026', on: true });
+  });
+});
+
 describe('date input helpers', () => {
   it('turns a day into the last moment of that day, in local time', () => {
     const iso = endOfDayIso('2026-11-30');
@@ -236,10 +266,10 @@ describe('view sentences', () => {
   it('matches the Link views latest-view line', () => {
     const at = new Date(2026, 10, 12, 11, 42);
     expect(latestViewSentence({ at, viewerEmail: 'priya.s@example.com', maxPageReached: 4 }, 4, now)).toBe(
-      'Latest view: priya.s@example.com read all 4 pages today at 11:42.',
+      'Latest: priya.s@example.com read all 4 pages today at 11:42.',
     );
     expect(latestViewSentence({ at, viewerEmail: null, maxPageReached: 2 }, 4, now)).toBe(
-      'Latest view: Someone read 2 of 4 pages today at 11:42.',
+      'Latest: Someone read 2 of 4 pages today at 11:42.',
     );
   });
 
@@ -260,8 +290,9 @@ describe('view sentences', () => {
   });
 
   it('describes the device and percentages', () => {
-    expect(deviceLabel({ device: 'Desktop', browser: 'Chrome', os: 'Windows' })).toBe('Desktop, Chrome, Windows');
-    expect(deviceLabel({ device: 'Mobile', browser: null, os: 'iOS' })).toBe('Mobile, iOS');
+    expect(deviceLabel({ device: 'Desktop', browser: 'Chrome', os: 'Windows' })).toBe('Chrome on Windows');
+    expect(deviceLabel({ device: 'Mobile', browser: null, os: 'iOS' })).toBe('iOS');
+    expect(deviceLabel({ device: 'Tablet', browser: null, os: null })).toBe('Tablet');
     expect(deviceLabel({ device: null, browser: null, os: null })).toBe('Unknown device');
     expect(formatPercent(0.613)).toBe('61%');
     expect(formatPercent(null)).toBe('—');

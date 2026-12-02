@@ -172,14 +172,14 @@ export function pagesReadPhrase(reached: number, total: number): string {
   return `${Math.max(reached, 1)} of ${total} pages`;
 }
 
-/** "Latest view: priya.s@example.com read all 4 pages today at 11:42." */
+/** "Latest: priya.s@example.com read all 4 pages today at 11:42." */
 export function latestViewSentence(
   view: { at: DateInput; viewerEmail: string | null; maxPageReached: number },
   pageCount: number,
   now: Date = new Date(),
 ): string {
   const who = view.viewerEmail ?? 'Someone';
-  return `Latest view: ${who} read ${pagesReadPhrase(view.maxPageReached, pageCount)} ${dayAndTime(view.at, now)}.`;
+  return `Latest: ${who} read ${pagesReadPhrase(view.maxPageReached, pageCount)} ${dayAndTime(view.at, now)}.`;
 }
 
 /** Wait a day after sending before suggesting a follow-up. */
@@ -216,10 +216,13 @@ export function followUpDetail(
   return dueForFollowUp(oldest.createdAt, now) ? `${sent} A good time to follow up.` : sent;
 }
 
-/** "Desktop, Chrome, Windows", leaving out whatever wasn't recognised. */
+/**
+ * "Chrome on Windows", or as much of it as was recognised. The device type (desktop, phone) is
+ * left to an icon; it is the fallback when neither browser nor system was recognised.
+ */
 export function deviceLabel(view: { device: string | null; browser: string | null; os: string | null }): string {
-  const parts = [view.device, view.browser, view.os].filter(Boolean);
-  return parts.length > 0 ? parts.join(', ') : 'Unknown device';
+  if (view.browser && view.os) return `${view.browser} on ${view.os}`;
+  return view.browser ?? view.os ?? view.device ?? 'Unknown device';
 }
 
 /** "61%". */
@@ -245,6 +248,30 @@ export function linkSettingsSummary(link: {
     link.expiresAt ? `expires ${formatDate(link.expiresAt)}` : 'no expiry date',
   ];
   return `${parts.join(', ')}.`;
+}
+
+export interface SettingChip {
+  text: string;
+  /** The link asks for or allows this (brand tint), rather than leaving it out (grey). */
+  on: boolean;
+}
+
+/** The Link page's setting chips: "Email required", "No password", "Download off", "No expiry". */
+export function linkSettingChips(
+  link: { requireEmail: boolean; hasPassword: boolean; allowDownload: boolean; expiresAt: DateInput | null },
+  now: Date = new Date(),
+): SettingChip[] {
+  let expiry: SettingChip = { text: 'No expiry', on: false };
+  if (link.expiresAt) {
+    const past = toDate(link.expiresAt).getTime() <= now.getTime();
+    expiry = { text: `${past ? 'Expired' : 'Expires'} ${formatDate(link.expiresAt)}`, on: true };
+  }
+  return [
+    link.requireEmail ? { text: 'Email required', on: true } : { text: 'No email needed', on: false },
+    link.hasPassword ? { text: 'Password set', on: true } : { text: 'No password', on: false },
+    link.allowDownload ? { text: 'Download allowed', on: true } : { text: 'Download off', on: false },
+    expiry,
+  ];
 }
 
 /** The ISO instant at the end of a "YYYY-MM-DD" day in local time, or null for an empty value. */
