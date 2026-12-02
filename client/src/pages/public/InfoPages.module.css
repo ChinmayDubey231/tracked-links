@@ -1,19 +1,14 @@
-/* Help (2026-12 redesign, mockup Help.html) and the 404 page's buttons. */
+/* Help, Privacy and Terms (2026-12 redesign, mockup Help.html), and the 404 page's buttons. */
 
-.muted {
-  margin-top: var(--space-2);
-  color: var(--color-muted);
-}
-
-/* Getting started on the left, common questions on the right; stacks on narrow screens. */
-.help {
+/* A summary column on the left, the detail on the right; stacks on narrow screens. */
+.layout {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   gap: var(--space-10);
 }
 
-.helpIntro {
+.side {
   flex: 1 1 300px;
   max-width: 380px;
   min-width: 0;
@@ -22,12 +17,47 @@
   gap: var(--space-5);
 }
 
-.helpTitle {
+.title {
   font-weight: 700;
   font-size: 36px;
   line-height: 1.12;
   letter-spacing: -0.02em;
 }
+
+.intro {
+  margin-top: var(--space-2);
+  color: var(--color-muted);
+}
+
+.note {
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+
+.detail {
+  flex: 2 1 520px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+}
+
+.sectionTitle {
+  margin-bottom: var(--space-3);
+  font-weight: 700;
+  font-size: var(--text-card-title);
+  line-height: 1.3;
+}
+
+/* White card holding rows or questions, divided by rules. */
+.card {
+  margin: 0;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+/* Numbered cards: getting started, the short version */
 
 .steps {
   margin: 0;
@@ -69,27 +99,69 @@
   font-size: var(--text-small);
 }
 
-.stuck {
-  color: var(--color-muted);
+/* Privacy "At a glance": a tinted card of short facts, as on the landing page. */
+
+.sideHeading {
+  margin-bottom: var(--space-2);
+  font-weight: 700;
+  font-size: var(--text-body);
+}
+
+.glance {
+  margin: 0;
+  padding: var(--space-1) 18px;
+  border: 1px solid var(--color-brand-tint-border);
+  border-radius: var(--radius-card);
+  background: var(--color-brand-tint);
+}
+
+.glanceRow {
+  padding: var(--space-3) 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
   font-size: var(--text-small);
 }
 
-.faq {
-  flex: 2 1 520px;
-  min-width: 0;
+.glanceRow + .glanceRow {
+  border-top: 1px solid var(--color-brand-tint-border);
 }
 
-.faqTitle {
-  margin-bottom: var(--space-3);
+.glanceRow dt {
+  color: var(--color-muted);
+}
+
+.glanceRow dd {
+  margin: 0;
   font-weight: 700;
-  font-size: var(--text-card-title);
+  text-align: right;
 }
 
-.faqList {
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
+/* Rows in a card: a term on the left, its explanation beside it; stacked on narrow cards. */
+
+.row {
+  padding: var(--space-4) 22px;
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(0, 2.4fr);
+  gap: var(--space-1) var(--space-5);
 }
+
+.row + .row {
+  border-top: 1px solid var(--color-rule);
+}
+
+.rowTerm {
+  font-weight: 600;
+}
+
+.rowText {
+  margin: 0;
+  max-width: 64ch;
+  color: var(--color-muted);
+}
+
+/* Questions that open and close; the chevron turns when open. */
 
 .faqItem {
   padding: 0 22px;
@@ -99,7 +171,6 @@
   border-top: 1px solid var(--color-rule);
 }
 
-/* The whole question row toggles its answer; the chevron turns when open. */
 .faqQuestion {
   min-height: var(--touch-target);
   padding: 18px 0;
@@ -146,12 +217,20 @@
   margin-top: var(--space-2);
 }
 
+@media (max-width: 640px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 480px) {
+  .row,
   .faqItem {
-    padding: 0 var(--space-4);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
   }
 
-  .helpTitle {
+  .title {
     font-size: 32px;
   }
 }
