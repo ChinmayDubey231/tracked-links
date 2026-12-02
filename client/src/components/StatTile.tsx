@@ -3,8 +3,8 @@ import { cx } from '../lib/cx';
 import styles from './StatTile.module.css';
 
 /**
- * A number plus a label. `md` is the analytics tile (20px number), `lg` the
- * Link views tile (28px number).
+ * A number plus a label. `md` is the redesign tile (28px bold number, Document analytics),
+ * `lg` the older Link views tile (28px number, more padding).
  */
 export function StatTile({ value, label, size = 'md' }: { value: ReactNode; label: string; size?: 'md' | 'lg' }) {
   return (

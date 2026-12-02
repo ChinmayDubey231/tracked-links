@@ -4,6 +4,7 @@ import {
   heatOpacity,
   type AnalyticsRange,
   type AnalyticsStats,
+  type DocumentViewsResponse,
   type LatestLinkView,
   type LinkViewsResponse,
   type NotOpenedLinks,
@@ -176,16 +177,19 @@ interface ViewWithPageCount {
   pageCount: number;
 }
 
-/** The latest views of a document across its links, newest first. */
-export async function loadRecentViews(documentId: Types.ObjectId, linkLabels: Map<string, string>): Promise<RecentView[]> {
-  const rows = await View.find(
-    { documentId, ...countedViewFilter },
-    { linkId: 1, viewerEmail: 1, startedAt: 1, totalDurationMs: 1, maxPageReached: 1, pageCount: viewPageCount },
-  )
-    .sort({ startedAt: -1 })
-    .limit(RECENT_VIEWS_LIMIT)
-    .lean<Array<ViewWithPageCount & { linkId: Types.ObjectId }>>();
-  return rows.map((row) => ({
+type RecentViewRow = ViewWithPageCount & { linkId: Types.ObjectId };
+
+const RECENT_VIEW_FIELDS = {
+  linkId: 1,
+  viewerEmail: 1,
+  startedAt: 1,
+  totalDurationMs: 1,
+  maxPageReached: 1,
+  pageCount: viewPageCount,
+};
+
+function toRecentView(row: RecentViewRow, linkLabels: Map<string, string>): RecentView {
+  return {
     id: row._id.toString(),
     linkId: row.linkId.toString(),
     linkLabel: linkLabels.get(row.linkId.toString()) ?? 'Deleted link',
@@ -194,10 +198,19 @@ export async function loadRecentViews(documentId: Types.ObjectId, linkLabels: Ma
     totalDurationMs: row.totalDurationMs,
     maxPageReached: row.maxPageReached,
     pageCount: row.pageCount,
-  }));
+  };
 }
 
-/* Link views pagination: an opaque cursor of the last row's start time and id. */
+/** The latest views of a document across its links, newest first. */
+export async function loadRecentViews(documentId: Types.ObjectId, linkLabels: Map<string, string>): Promise<RecentView[]> {
+  const rows = await View.find({ documentId, ...countedViewFilter }, RECENT_VIEW_FIELDS)
+    .sort({ startedAt: -1 })
+    .limit(RECENT_VIEWS_LIMIT)
+    .lean<RecentViewRow[]>();
+  return rows.map((row) => toRecentView(row, linkLabels));
+}
+
+/* Views pagination (a link's views, a document's views): an opaque cursor of the last row's start time and id. */
 
 const BAD_CURSOR = 'This list is out of date. Reload the page to see the latest views.';
 
@@ -214,36 +227,44 @@ function decodeCursor(cursor: string): { at: Date; id: Types.ObjectId } {
   return { at, id: new Types.ObjectId(id) };
 }
 
-/** One page of a link's views, newest first. */
-export async function loadLinkViews(
-  linkId: Types.ObjectId,
-  { cursor, limit }: { cursor?: string; limit: number },
-): Promise<LinkViewsResponse> {
-  const match = { linkId, ...countedViewFilter };
+export interface ViewsPageQuery {
+  cursor?: string;
+  limit: number;
+}
+
+/** One page of the counted views of a link or a document, newest first, plus how many there are in all. */
+async function pageOfViews<Row extends ViewWithPageCount>(
+  owner: { linkId: Types.ObjectId } | { documentId: Types.ObjectId },
+  fields: Record<string, unknown>,
+  { cursor, limit }: ViewsPageQuery,
+) {
+  const match = { ...owner, ...countedViewFilter };
   const after = cursor ? decodeCursor(cursor) : null;
   const filter = after
     ? { ...match, $or: [{ startedAt: { $lt: after.at } }, { startedAt: after.at, _id: { $lt: after.id } }] }
     : match;
 
   const [rows, total] = await Promise.all([
-    View.find(filter, {
-      startedAt: 1,
-      viewerEmail: 1,
-      totalDurationMs: 1,
-      maxPageReached: 1,
-      device: 1,
-      browser: 1,
-      os: 1,
-      pageCount: viewPageCount,
-    })
+    View.find(filter, fields)
       .sort({ startedAt: -1, _id: -1 })
       .limit(limit + 1)
-      .lean<Array<ViewWithPageCount & { device?: string | null; browser?: string | null; os?: string | null }>>(),
+      .lean<Row[]>(),
     View.countDocuments(match),
   ]);
-
   const page = rows.slice(0, limit);
   const last = page[page.length - 1];
+  return { page, nextCursor: rows.length > limit && last ? encodeCursor(last) : null, total };
+}
+
+/** One page of a link's views, newest first. */
+export async function loadLinkViews(linkId: Types.ObjectId, query: ViewsPageQuery): Promise<LinkViewsResponse> {
+  const { page, nextCursor, total } = await pageOfViews<
+    ViewWithPageCount & { device?: string | null; browser?: string | null; os?: string | null }
+  >(
+    { linkId },
+    { startedAt: 1, viewerEmail: 1, totalDurationMs: 1, maxPageReached: 1, device: 1, browser: 1, os: 1, pageCount: viewPageCount },
+    query,
+  );
   return {
     views: page.map((row) => ({
       id: row._id.toString(),
@@ -256,9 +277,19 @@ export async function loadLinkViews(
       browser: row.browser ?? null,
       os: row.os ?? null,
     })),
-    nextCursor: rows.length > limit && last ? encodeCursor(last) : null,
+    nextCursor,
     total,
   };
+}
+
+/** One page of a document's views across its links, newest first, for "See all" under Recent views. */
+export async function loadDocumentViews(
+  documentId: Types.ObjectId,
+  linkLabels: Map<string, string>,
+  query: ViewsPageQuery,
+): Promise<DocumentViewsResponse> {
+  const { page, nextCursor, total } = await pageOfViews<RecentViewRow>({ documentId }, RECENT_VIEW_FIELDS, query);
+  return { views: page.map((row) => toRecentView(row, linkLabels)), nextCursor, total };
 }
 
 /** Active links (on, not expired) nobody has opened, for the Documents nudge. */

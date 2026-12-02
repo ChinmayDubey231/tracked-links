@@ -1,138 +1,186 @@
-/* Document analytics (design/screens/document-analytics.html, canvas "Document analytics"). */
+/* Document analytics (2026-12 redesign, mockup Document.html). */
 
 .main {
   padding-top: var(--space-4);
-}
-
-/* Period row across the top, then the reading analysis beside the links; stacks on narrow screens. */
-.layout {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-8);
-}
-
-.periodRow {
-  flex: 1 1 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.period {
-  color: var(--color-muted);
-  font-size: var(--text-small);
-}
-
-.rangeControl {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.rangeLabel {
-  color: var(--color-muted);
-  font-size: var(--text-caption);
-}
-
-.selectWrap {
-  position: relative;
-  display: inline-flex;
-  color: var(--color-ink);
-}
-
-.select {
-  appearance: none;
-  min-height: var(--touch-target);
-  padding: 0 38px 0 16px;
-  border: 1px solid var(--color-ink);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  font-weight: 600;
-  font-size: var(--text-small);
-  cursor: pointer;
-}
-
-.select:hover {
-  background: var(--color-page);
-}
-
-.chevron {
-  position: absolute;
-  right: 16px;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
-.reading {
-  flex: 3 1 520px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
   gap: var(--space-6);
-  transition: opacity 150ms ease;
 }
 
 /* New numbers for another date range are on their way. */
 .busy {
   opacity: 0.6;
+  transition: opacity 150ms ease;
 }
 
-.aside {
-  flex: 2 1 340px;
+/* Four across, or two by two, never three and one. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+@media (max-width: 900px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Page by page beside Recent views; they stack when there isn't room for both. */
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--space-5);
+}
+
+.pagesColumn {
+  flex: 3 1 520px;
   min-width: 0;
   display: flex;
-  flex-direction: column;
+}
+
+.pagesColumn > .card {
+  flex: 1 1 auto;
+}
+
+/* Cards */
+
+.card {
+  min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  padding: var(--space-5) var(--space-6) 22px;
+}
+
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.cardTitle {
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+/* Legend: 0s, the amber scale, 50s+, then the reach bar's colour. */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+.legendScale {
+  width: 96px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--color-heat-1), var(--color-heat-4), var(--color-heat));
+}
+
+.legendReach {
+  margin-left: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendReachSwatch {
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-brand);
+}
+
+/* The pages, with the note beside them while there is room. */
+.pagesRow {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-6);
 }
 
-/* Heatmap: four pages a row on desktop, two on phones. */
-
-.heatmapWrap {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.heatmap {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr));
-  gap: var(--space-4);
-}
-
-.heatPage {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+/* The grid, or react-pdf's wrapper around it. */
+.pagesRow > :first-child {
+  flex: 0 1 auto;
   min-width: 0;
 }
 
-.heatStats {
+.pages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  gap: var(--space-6);
 }
 
-.heatSeconds {
+.page {
+  width: 200px;
+  min-width: 0;
+}
+
+.pageThumbWrap {
+  position: relative;
+}
+
+.pageThumbWrap .pageThumb {
+  border-color: var(--color-rule);
+  border-radius: 6px;
+}
+
+.pageTag {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.92);
   font-weight: 600;
-  font-size: var(--text-stat);
+  font-size: var(--text-micro);
+}
+
+.pageTime {
+  margin-top: 10px;
+  font-weight: 700;
+  font-size: var(--text-stat-lg);
   line-height: var(--leading-tight);
   font-variant-numeric: tabular-nums;
 }
 
-.heatLabel {
+.pageTimeUnit {
   color: var(--color-muted);
-  font-size: var(--text-micro);
+  font-weight: 500;
+  font-size: var(--text-small);
+}
+
+.page > :last-child {
+  margin-top: 6px;
+}
+
+.note {
+  flex: 1 1 180px;
+  padding: var(--space-4);
+  border-radius: var(--radius-tile);
+  background: var(--color-page);
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+
+.noteTitle {
+  margin-bottom: 6px;
+  color: var(--color-ink);
+  font-weight: 600;
 }
 
 .previewNote {
+  margin-top: var(--space-4);
   color: var(--color-muted);
   font-size: var(--text-small);
 }
@@ -151,53 +199,43 @@
   min-height: 0 !important;
 }
 
-.legend {
+/* Recent views */
+
+.recent {
+  flex: 2 1 360px;
+  padding-bottom: var(--space-5);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  color: var(--color-muted);
-  font-size: var(--text-micro);
-}
-
-.legendScale {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.swatches {
-  display: flex;
-  gap: 2px;
-}
-
-.swatch {
-  width: 22px;
-  height: 8px;
-}
-
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
   gap: var(--space-3);
 }
 
-/* Recent views card */
-
-.recent {
-  background: var(--color-surface);
-  border: 1px solid var(--color-rule-strong);
-  border-radius: var(--radius-card-lg);
-  padding: var(--space-6);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+/* "See all 9": a button (it opens the list in place) that reads as a link. */
+.textButton {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-brand-text);
+  font: inherit;
+  font-weight: 600;
+  font-size: var(--text-small);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
-.recentHeading {
-  margin-bottom: var(--space-2);
-  font-weight: 600;
-  font-size: var(--text-card-title);
+.textButton::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: var(--touch-target);
+  transform: translateY(-50%);
+}
+
+.textButton:hover {
+  color: var(--color-brand-hover);
 }
 
 .recentEmpty {
@@ -214,49 +252,77 @@
 }
 
 .recentItem {
-  display: grid;
-  grid-template-columns: 12px minmax(0, 1fr) auto;
-  align-items: start;
+  display: flex;
+  align-items: center;
   gap: 14px;
   padding: var(--space-3) 0;
   border-top: 1px solid var(--color-rule);
 }
 
-.dot {
-  width: 10px;
-  height: 10px;
-  margin-top: 6px;
-  border-radius: 50%;
-  background: var(--color-heat);
+.recentItem > :first-child {
+  flex: none;
 }
 
 .recentText {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
+.who,
+.recentMeta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .who {
   font-weight: 600;
-  overflow-wrap: anywhere;
 }
 
-.meta {
+.noEmail {
   color: var(--color-muted);
-  font-size: var(--text-small);
 }
 
-.duration {
+.recentMeta {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+.recentDuration {
+  flex: none;
   font-weight: 600;
-  font-size: var(--text-card-title);
-  line-height: 1.3;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-@media (max-width: 480px) {
-  .recent {
-    padding: var(--space-5);
+@media (max-width: 600px) {
+  .card {
+    padding: var(--space-4);
+  }
+
+  .pagesRow,
+  .pages {
+    gap: var(--space-4);
+  }
+
+  /* Two pages a row. */
+  .pagesRow > :first-child {
+    flex: 1 1 100%;
+  }
+
+  .pages {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .page {
+    width: auto;
+  }
+
+  .pageTime {
+    font-size: var(--text-card-title);
   }
 }
 

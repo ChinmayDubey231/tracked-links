@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { cx } from '../lib/cx';
 import styles from './DataTable.module.css';
@@ -27,6 +27,8 @@ interface DataTableProps<T> {
   minWidth?: number;
   /** relaxed: 20px row padding. compact: 14px row padding (Documents). regular: 68px rows (Link views). */
   density?: 'relaxed' | 'compact' | 'regular';
+  /** A heading inside the card, above the table, such as "Links · 4". The card becomes a labelled section. */
+  heading?: ReactNode;
 }
 
 /** A card with a tinted header row and hover rows. */
@@ -38,9 +40,17 @@ export function DataTable<T>({
   rowHref,
   minWidth = 700,
   density = 'relaxed',
+  heading,
 }: DataTableProps<T>) {
+  const headingId = useId();
+  const Card = heading ? 'section' : 'div';
   return (
-    <div className={styles.card}>
+    <Card className={styles.card} aria-labelledby={heading ? headingId : undefined}>
+      {heading && (
+        <h2 id={headingId} className={styles.heading}>
+          {heading}
+        </h2>
+      )}
       <div className={styles.scroller} role="region" aria-label={caption} tabIndex={0}>
         <table className={cx(styles.table, styles[density])} style={{ minWidth }}>
           <caption className="visually-hidden">{caption}</caption>
@@ -80,6 +90,6 @@ export function DataTable<T>({
           </tbody>
         </table>
       </div>
-    </div>
+    </Card>
   );
 }

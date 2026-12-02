@@ -145,12 +145,12 @@
   background: var(--color-error-hover);
 }
 
-/* Link views screen */
+/* Link page (2026-12 redesign, mockup Link.html) */
 
 .linkHead {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 10px;
 }
 
 .statusRow {
@@ -158,31 +158,99 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+  color: var(--color-muted);
 }
 
 .statusText {
-  color: var(--color-muted);
-  font-size: var(--text-small);
   overflow-wrap: anywhere;
 }
 
-.urlRow {
+/* Share card: the URL to copy, then the settings as chips. */
+.share {
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  padding: 18px var(--space-5);
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
   gap: var(--space-3);
 }
 
+.shareLabel {
+  font-weight: 600;
+  font-size: var(--text-small);
+}
+
+.shareRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.shareInput {
+  flex: 1 1 320px;
+  min-width: 0;
+  min-height: var(--control-height-lg);
+  padding: 0 14px;
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-control);
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-landing);
+}
+
+@media (max-width: 600px) {
+  .shareCopy {
+    flex: 1 1 100%;
+  }
+}
+
+.settingChips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.settingChip {
+  padding: var(--space-1) 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-table-header);
+  color: var(--color-muted);
+  font-weight: 500;
+  font-size: var(--text-caption);
+}
+
+.settingOn {
+  background: var(--color-brand-tint);
+  color: var(--color-brand-on-tint);
+}
+
+/* Three across; on narrow screens two, with "last opened" across the bottom. */
 .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-  gap: var(--space-4);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+@media (max-width: 700px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tiles > :last-child {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Views table cells */
 
-.nowrap {
-  white-space: nowrap;
+.count {
+  color: var(--color-muted);
+  font-weight: 500;
 }
 
 .viewer {
@@ -194,14 +262,27 @@
   color: var(--color-muted);
 }
 
+.opened {
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
 .duration {
-  font-weight: 600;
-  font-size: 22px;
   white-space: nowrap;
 }
 
 .device {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.deviceIcon {
+  flex: none;
+  width: 16px;
+  height: 16px;
 }
 
 .tableFooter {
@@ -225,42 +306,11 @@
   color: var(--color-muted);
 }
 
-/* "Link is on": a checkbox in a tinted box, as in the design */
+/* "Link is on", with any error under it */
 .switchWrap {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-}
-
-.switch {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--touch-target);
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-control);
-  background: var(--color-brand-tint-soft);
-}
-
-.switchInput {
-  width: 22px;
-  height: 22px;
-  margin: 0;
-  accent-color: var(--color-ink);
-  cursor: pointer;
-}
-
-.switchInput:disabled {
-  cursor: progress;
-}
-
-.switchLabel {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch-target);
-  font-weight: 600;
-  font-size: var(--text-small);
-  cursor: pointer;
 }
 
 @media (max-width: 480px) {

@@ -67,7 +67,8 @@ function assertFuture(date: Date | null) {
   }
 }
 
-const viewsQuerySchema = z.object({
+/** ?cursor= and ?limit= for paged view lists (a link's, a document's). */
+export const viewsQuerySchema = z.object({
   cursor: z.string().max(200).optional(),
   limit: z.coerce
     .number()

@@ -6,6 +6,14 @@
   overflow: hidden;
 }
 
+/* "Links · 4" inside the card. */
+.heading {
+  padding: 18px var(--space-6) var(--space-3);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
 /*
  * Wide tables scroll sideways inside the card on phones. position: relative keeps
  * absolutely positioned cell content (screen-reader-only text) inside the scroll box;

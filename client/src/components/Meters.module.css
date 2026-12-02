@@ -62,10 +62,12 @@
   gap: 3px;
 }
 
+/* Every page square has a brand border; reached ones are filled (2026-12 redesign). */
 .block {
   width: 9px;
   height: 13px;
-  border: 1px solid var(--color-checkbox-border);
+  border: 1.5px solid var(--color-brand);
+  border-radius: 2px;
   background: var(--color-surface);
 }
 
@@ -78,7 +80,8 @@
 .bar {
   width: 64px;
   height: 8px;
-  border: 1px solid var(--color-checkbox-border);
+  border: 1.5px solid var(--color-brand);
+  border-radius: 2px;
   background: var(--color-surface);
 }
 

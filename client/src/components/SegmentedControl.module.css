@@ -1,0 +1,47 @@
+/* A grey track with the chosen segment raised in white (2026-12 redesign). */
+
+.group {
+  display: inline-flex;
+  gap: 2px;
+  padding: var(--space-1);
+  background: var(--color-table-header);
+  border-radius: var(--radius-tile);
+}
+
+/* 36px buttons in a 4px track; the ::after below stretches each tap area over the track to 44px. */
+.segment {
+  position: relative;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-muted);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: var(--text-small);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.segment::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--space-1)) -1px;
+}
+
+.segment:hover {
+  color: var(--color-ink);
+}
+
+.segment[aria-pressed='true'] {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(16, 20, 24, 0.12);
+}
+
+.segment:focus-visible {
+  outline-offset: 0;
+}

@@ -9,6 +9,7 @@ export function CopyButton({
   label = 'Copy',
   variant = 'secondary',
   icon = false,
+  size,
   block,
   className,
   ariaLabel,
@@ -18,6 +19,8 @@ export function CopyButton({
   variant?: 'primary' | 'secondary' | 'dark';
   /** Show a copy icon before the label. */
   icon?: boolean;
+  /** md is 44px tall, lg 48px. */
+  size?: 'md' | 'lg';
   block?: boolean;
   className?: string;
   /** When the visible label alone doesn't say what is copied, e.g. "Copy link for TCS application". */
@@ -42,7 +45,7 @@ export function CopyButton({
 
   return (
     <>
-      <Button variant={variant} block={block} className={className} aria-label={ariaLabel} onClick={() => void copy()}>
+      <Button variant={variant} size={size} block={block} className={className} aria-label={ariaLabel} onClick={() => void copy()}>
         {icon && <CopyIcon />}
         {state === 'copied' ? 'Copied' : state === 'failed' ? 'Copy failed' : label}
       </Button>
