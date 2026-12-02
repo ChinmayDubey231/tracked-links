@@ -119,7 +119,7 @@ describe('POST /v/:slug/access', () => {
     const { slug } = await sharedLink({ password: 'open-sesame' });
     const wrong = await request(app).post(`/v/${slug}/access`).send({ password: 'guess' }).expect(403);
     expect(wrong.body.error.code).toBe('wrong_password');
-    expect(wrong.body.error.fields.password).toMatch(/isn't right/);
+    expect(wrong.body.error.fields.password).toMatch(/isn’t right/);
     await openLink(slug, { password: 'open-sesame' });
   });
 

@@ -85,7 +85,7 @@ function isDuplicateSlug(error: unknown): boolean {
 /** The link's document, for its title and page count. Deleting a document deletes its links, so this is a safeguard. */
 async function linkDocument(documentId: Types.ObjectId) {
   const doc = await DocumentModel.findById(documentId, { title: 1, pageCount: 1 }).lean();
-  if (!doc) throw new HttpError(404, "This link's document was deleted.", { code: 'not_found' });
+  if (!doc) throw new HttpError(404, "This link’s document was deleted.", { code: 'not_found' });
   return doc;
 }
 

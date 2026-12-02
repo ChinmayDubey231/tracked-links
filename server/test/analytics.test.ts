@@ -260,6 +260,7 @@ describe('GET /documents, not opened', () => {
       count: 1,
       oldest: {
         linkId: accenture,
+        slug: expect.stringMatching(/^[A-Za-z0-9]{10}$/),
         label: 'Accenture application',
         createdAt: expect.any(String),
         documentId,

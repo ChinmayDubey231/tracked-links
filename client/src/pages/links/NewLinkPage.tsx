@@ -46,7 +46,7 @@ export default function NewLinkPage() {
   if (doc.isError) {
     return (
       <OwnerShell subHeader={subHeader}>
-        <OwnerLoadError kind="document" title="This document didn't load" error={doc.error} onRetry={() => void doc.refetch()} />
+        <OwnerLoadError kind="document" title="This document didn’t load" error={doc.error} onRetry={() => void doc.refetch()} />
       </OwnerShell>
     );
   }

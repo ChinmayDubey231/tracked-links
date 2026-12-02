@@ -131,7 +131,7 @@ viewerRouter.post<{ slug: string }>('/:slug/access', accessLimiter, async (req, 
       throw fieldError(
         403,
         'password',
-        "That password isn't right. Check the message the link came with, then try again.",
+        "That password isn’t right. Check the message the link came with, then try again.",
         'wrong_password',
       );
     }

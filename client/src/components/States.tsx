@@ -13,7 +13,7 @@ export function LoadingState({ label = 'Loading…', fullPage = false }: { label
 }
 
 export function ErrorState({
-  title = "This page didn't load",
+  title = "This page didn’t load",
   message,
   onRetry,
   children,

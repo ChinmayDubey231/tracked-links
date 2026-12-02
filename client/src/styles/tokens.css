@@ -13,6 +13,7 @@
   --text-section: 44px;    /* landing sections, 800 */
   --text-auth-title: 40px; /* log in / sign up */
   --text-page-title: 32px; /* app headlines, 600 */
+  --text-headline: 34px;   /* owner screen headlines, 700 (2026-12 redesign); 28px on phones */
   --text-stat: 28px;
   --text-stat-lg: 24px;
   --text-card-title: 20px;
@@ -30,6 +31,8 @@
   /* Colour */
   --color-ink: #101418;
   --color-ink-strong: #15171A;
+  /* Landing lead text, and the dark button's hover. 12.6:1 on white. */
+  --color-ink-soft: #2A333C;
   --color-muted: #4A5460;
   --color-surface: #FFFFFF;
   --color-page: #F6F8FA;
@@ -62,23 +65,28 @@
   --color-on-dark-faint: #B5CFC4;
   /* Highlight on dark green: Log in headline, view log events. 8:1 on brand-deep. */
   --color-on-dark-accent: #9FE3C9;
-  /* Heat red on dark green (view log). 6.4:1 on brand-deep. */
-  --color-on-dark-heat: #F3A99C;
+  /* Heat amber on dark green (view log). 7.4:1 on brand-deep. */
+  --color-on-dark-heat: #F8C065;
   /* View log line numbers. The canvas's #7FA597 is 4.49:1 on brand-deep; this passes 4.5:1. */
   --color-on-dark-dim: #85AB9D;
   /* Decorative stepped bars in the landing closing band. */
   --color-brand-geo-light: #2E8A72;
   --color-brand-geo-dark: #1D6E5A;
 
-  --color-heat: #D9402B;
-  --color-heat-1: #FCF1EF;
-  --color-heat-2: #F7D8D3;
-  --color-heat-3: #F1B9AF;
-  --color-heat-4: #E98D7F;
-  --color-accent-link: #B5301D;
-  --color-accent-link-hover: #8A2314;
-  /* Error text and borders reuse the accent red: 6:1 on white. */
+  /* Reading heat is amber, so it never reads as an error. Red is only for errors. */
+  --color-heat: #E08A12;
+  --color-heat-1: #FFF6E5;
+  --color-heat-2: #FDE9C4;
+  --color-heat-3: #FBD796;
+  --color-heat-4: #F8C065;
+  /* "Stopped at page N" and follow-up prompts. The text is 6.7:1 on the tint. */
+  --color-warn-tint: #FFF1D6;
+  --color-warn-border: #F1D9A8;
+  --color-warn-text: #7A4A00;
+  --color-warn-icon: #8A5300;
+  /* Errors only: 6:1 on white. Links use the brand colours. */
   --color-error: #B5301D;
+  --color-error-hover: #8A2314;
   --color-error-tint: #FCF1EF;
 
   --color-thumb-line: #B7C0C5;

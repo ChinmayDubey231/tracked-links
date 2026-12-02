@@ -13,7 +13,7 @@ interface PageThumbProps {
   overlayClassName?: string;
 }
 
-/** A PDF page at A4 proportions with an optional red heat overlay. Fills its container's width. */
+/** A PDF page at A4 proportions with an optional amber heat overlay. Fills its container's width. */
 export function PageThumb({ image, opacity, alt = '', className, overlayClassName }: PageThumbProps) {
   let content: ReactNode;
   if (typeof image === 'string') {

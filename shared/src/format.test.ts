@@ -12,13 +12,14 @@ import {
   formatSeconds,
   latestViewSentence,
   linkSettingsSummary,
+  followUpDetail,
   notOpenedDetail,
-  notOpenedNudge,
   numberToWords,
   openedAt,
   pagesReadPhrase,
   recentWhen,
   relativeTime,
+  relativeTimeShort,
   toDateInputValue,
 } from './format';
 import { heatOpacity } from './analytics';
@@ -51,9 +52,17 @@ describe('countPhrase', () => {
 describe('formatDuration', () => {
   it('matches the design format', () => {
     expect(formatDuration(102_000)).toBe('1m 42s');
-    expect(formatDuration(38_000)).toBe('0m 38s');
+    expect(formatDuration(66_000)).toBe('1m 06s');
     expect(formatDuration(185_000)).toBe('3m 05s');
     expect(formatDuration(3_900_000)).toBe('1h 05m');
+  });
+
+  it('shows times under a minute in seconds only', () => {
+    expect(formatDuration(38_000)).toBe('38s');
+    expect(formatDuration(54_000)).toBe('54s');
+    expect(formatDuration(0)).toBe('0s');
+    // Rounds to the nearest second first, so 59.6 s is a whole minute.
+    expect(formatDuration(59_600)).toBe('1m 00s');
   });
 
   it('shows a dash for missing values', () => {
@@ -100,6 +109,14 @@ describe('relativeTime', () => {
     expect(relativeTime(new Date(2026, 9, 28, 10, 0), now)).toBe('28 Oct');
     expect(relativeTime(new Date(2025, 9, 28, 10, 0), now)).toBe('28 Oct 2025');
   });
+
+  it('has a short form for narrow columns', () => {
+    expect(relativeTimeShort(new Date(2026, 10, 12, 13, 55), now)).toBe('5 min ago');
+    expect(relativeTimeShort(new Date(2026, 10, 12, 13, 0), now)).toBe('1h ago');
+    expect(relativeTimeShort(new Date(2026, 10, 12, 12, 0), now)).toBe('2h ago');
+    expect(relativeTimeShort(new Date(2026, 10, 11, 9, 0), now)).toBe('Yesterday');
+    expect(relativeTimeShort(new Date(2026, 10, 8, 10, 0), now)).toBe('4 days ago');
+  });
 });
 
 describe('formatDate', () => {
@@ -122,12 +139,14 @@ describe('documentsHeadline', () => {
       now,
     );
     expect(result.title).toBe('Three documents, thirty-five views.');
-    expect(result.subtitle).toBe('The latest view was 2 hours ago, on Resume and projects.pdf.');
+    expect(result.subtitle).toBe('Latest view 2 hours ago, on Resume and projects.pdf.');
+    expect(result.latestLead).toBe('Latest view 2 hours ago, on');
   });
 
   it('handles a single document with no views', () => {
     const result = documentsHeadline({ documents: 1, views: 0, latestView: null }, now);
     expect(result.title).toBe('One document, no views yet.');
+    expect(result.latestLead).toBeNull();
   });
 
   it('words older views naturally', () => {
@@ -135,13 +154,14 @@ describe('documentsHeadline', () => {
       { documents: 2, views: 1, latestView: { at: new Date(2026, 10, 11, 9, 0), documentTitle: 'CV.pdf' } },
       now,
     );
-    expect(yesterday.subtitle).toBe('The latest view was yesterday, on CV.pdf.');
+    expect(yesterday.subtitle).toBe('Latest view yesterday, on CV.pdf.');
 
     const older = documentsHeadline(
       { documents: 2, views: 1, latestView: { at: new Date(2026, 9, 28, 9, 0), documentTitle: 'CV.pdf' } },
       now,
     );
-    expect(older.subtitle).toBe('The latest view was on 28 Oct, for CV.pdf.');
+    expect(older.subtitle).toBe('Latest view on 28 Oct, for CV.pdf.');
+    expect(older.latestLead).toBe('Latest view on 28 Oct, for');
   });
 });
 
@@ -228,20 +248,15 @@ describe('view sentences', () => {
     expect(notOpenedDetail(new Date(2026, 10, 12, 12, 0), now)).toBe('Sent 2 hours ago. No one has opened it yet.');
   });
 
-  it('words the Documents nudge for one link and for several', () => {
-    const oldest = {
-      label: 'Accenture application',
-      documentTitle: 'Resume and projects.pdf',
-      createdAt: new Date(2026, 10, 9, 10, 0),
-    };
-    expect(notOpenedNudge({ count: 1, oldest }, now)).toEqual({
-      title: '1 link hasn’t been opened yet',
-      detail: 'Accenture application, on Resume and projects.pdf, was sent 3 days ago. Time for a follow-up?',
-    });
-    expect(notOpenedNudge({ count: 2, oldest }, now)).toEqual({
-      title: '2 links haven’t been opened yet',
-      detail: 'The oldest, Accenture application on Resume and projects.pdf, was sent 3 days ago. Time for a follow-up?',
-    });
+  it('words the Documents follow-up row', () => {
+    const oldest = { documentTitle: 'Resume and projects.pdf', createdAt: new Date(2026, 10, 9, 10, 0) };
+    expect(followUpDetail(oldest, {}, now)).toBe('Sent 3 days ago, on Resume and projects.pdf. A good time to follow up.');
+    expect(followUpDetail(oldest, { withDocument: false }, now)).toBe('Sent 3 days ago. A good time to follow up.');
+    // Under a day old: only when it was sent.
+    const today = { ...oldest, createdAt: new Date(2026, 10, 12, 12, 0) };
+    expect(followUpDetail(today, {}, now)).toBe('Sent 2 hours ago, on Resume and projects.pdf.');
+    const older = { ...oldest, createdAt: new Date(2026, 9, 28, 9, 0) };
+    expect(followUpDetail(older, {}, now)).toBe('Sent on 28 Oct, for Resume and projects.pdf. A good time to follow up.');
   });
 
   it('describes the device and percentages', () => {

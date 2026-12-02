@@ -25,8 +25,8 @@ interface DataTableProps<T> {
   rowHref?: (row: T) => string;
   /** Below this width the table scrolls horizontally inside its card. */
   minWidth?: number;
-  /** relaxed: 20px row padding (Documents). regular: 68px rows (Link views). */
-  density?: 'relaxed' | 'regular';
+  /** relaxed: 20px row padding. compact: 14px row padding (Documents). regular: 68px rows (Link views). */
+  density?: 'relaxed' | 'compact' | 'regular';
 }
 
 /** A card with a tinted header row and hover rows. */

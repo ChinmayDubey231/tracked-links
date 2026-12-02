@@ -141,8 +141,8 @@
 }
 
 .danger .dangerButton:hover {
-  border-color: var(--color-accent-link-hover);
-  background: var(--color-accent-link-hover);
+  border-color: var(--color-error-hover);
+  background: var(--color-error-hover);
 }
 
 /* Link views screen */

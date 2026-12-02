@@ -43,12 +43,17 @@
   --color-on-dark-muted: #D7E6E0;
   --color-on-dark-faint: #B5CFC4;
 
-  --color-heat: #D9402B;
-  --color-heat-1: #FCF1EF;
-  --color-heat-2: #F7D8D3;
-  --color-heat-3: #F1B9AF;
-  --color-heat-4: #E98D7F;
-  --color-accent-link: #B5301D;
+  --color-heat: #E08A12;
+  --color-heat-1: #FFF6E5;
+  --color-heat-2: #FDE9C4;
+  --color-heat-3: #FBD796;
+  --color-heat-4: #F8C065;
+  --color-on-dark-heat: #F8C065;
+  --color-warn-tint: #FFF1D6;
+  --color-warn-border: #F1D9A8;
+  --color-warn-text: #7A4A00;
+  --color-warn-icon: #8A5300;
+  --color-error: #B5301D;
 
   --radius-control: 8px;
   --radius-card: 12px;

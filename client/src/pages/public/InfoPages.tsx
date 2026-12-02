@@ -14,7 +14,7 @@ export function HelpPage() {
         <h2>Getting started</h2>
         <ul>
           <li>Upload a PDF from the Documents page. PDFs up to 10 MB are accepted.</li>
-          <li>Create a link for each place you share it, such as "TCS application" or "LinkedIn bio".</li>
+          <li>Create a link for each place you share it, such as “TCS application” or “LinkedIn bio”.</li>
           <li>Open a document to see views, reading time per page and how far readers got.</li>
         </ul>
         <h2>Reading time</h2>
@@ -97,7 +97,7 @@ export function NotFoundPage() {
   return (
     <PublicShell>
       <Prose>
-        <h1>We couldn't find that page.</h1>
+        <h1>We couldn’t find that page.</h1>
         <p>
           The address may be mistyped, or the page may have moved. Go to the <Link to="/">home page</Link> or your{' '}
           <Link to="/documents">documents</Link>.

@@ -19,7 +19,7 @@
   inset: 0;
 }
 
-/* Multiply keeps the page's text readable under the red. */
+/* Multiply keeps the page's text readable under the amber. */
 .heat {
   position: absolute;
   inset: 0;

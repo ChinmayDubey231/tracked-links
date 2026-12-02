@@ -35,10 +35,11 @@ const viewerKey = { $ifNull: ['$viewerEmail', '$ipHash'] };
 /** The page count of the version a view read: its `pages` has one slot per page. */
 const viewPageCount = { $max: [{ $size: '$pages' }, 1] };
 
-/** The view reached the last page of the version it read. */
-const readToTheEnd = { $expr: { $gte: ['$maxPageReached', viewPageCount] } };
+/** The view reached the last page of the version it read, as an aggregation expression. */
+export const reachedTheEnd = { $gte: ['$maxPageReached', viewPageCount] };
+const readToTheEnd = { $expr: reachedTheEnd };
 
-const round3 = (value: number) => Math.round(value * 1000) / 1000;
+export const round3 = (value: number) => Math.round(value * 1000) / 1000;
 
 /** Counted views, average reading time and the latest view, per link. */
 export async function loadLinkStats(linkIds: Types.ObjectId[]): Promise<Map<string, LinkViewStats>> {
@@ -268,7 +269,7 @@ export async function loadNotOpened(
 ): Promise<NotOpenedLinks | null> {
   const links = await Link.find(
     { ownerId, isActive: true, $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }] },
-    { label: 1, createdAt: 1, documentId: 1 },
+    { label: 1, slug: 1, createdAt: 1, documentId: 1 },
   )
     .sort({ createdAt: 1 })
     .lean();
@@ -286,6 +287,7 @@ export async function loadNotOpened(
     count: waiting.length,
     oldest: {
       linkId: oldest._id.toString(),
+      slug: oldest.slug,
       label: oldest.label,
       createdAt: oldest.createdAt.toISOString(),
       documentId: oldest.documentId.toString(),
