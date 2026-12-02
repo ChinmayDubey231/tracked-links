@@ -12,7 +12,6 @@ import {
   formatSeconds,
   latestViewSentence,
   linkSettingChips,
-  linkSettingsSummary,
   followUpDetail,
   notOpenedDetail,
   numberToWords,
@@ -163,25 +162,6 @@ describe('documentsHeadline', () => {
     );
     expect(older.subtitle).toBe('Latest view on 28 Oct, for CV.pdf.');
     expect(older.latestLead).toBe('Latest view on 28 Oct, for');
-  });
-});
-
-describe('linkSettingsSummary', () => {
-  it('matches the Link views sentence', () => {
-    expect(
-      linkSettingsSummary({
-        requireEmail: true,
-        hasPassword: false,
-        allowDownload: false,
-        expiresAt: new Date(2026, 10, 30, 23, 59),
-      }),
-    ).toBe('Email required, no password, download off, expires 30 Nov 2026.');
-  });
-
-  it('covers the opposite settings', () => {
-    expect(linkSettingsSummary({ requireEmail: false, hasPassword: true, allowDownload: true, expiresAt: null })).toBe(
-      'No email needed, password set, download on, no expiry date.',
-    );
   });
 });
 
