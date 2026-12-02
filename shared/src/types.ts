@@ -252,6 +252,16 @@ export interface DocumentAnalyticsResponse {
   recentViews: RecentView[];
 }
 
+/** GET /documents/:id/views: every counted view of the document, a page at a time. */
+export interface DocumentViewsResponse {
+  /** Newest first. */
+  views: RecentView[];
+  /** Send as ?cursor= for the next page; null on the last page. */
+  nextCursor: string | null;
+  /** All counted views of the document. */
+  total: number;
+}
+
 /* Public viewer */
 
 export interface PublicLinkResponse {

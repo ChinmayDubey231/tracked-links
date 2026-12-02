@@ -8,6 +8,7 @@ import {
   MAX_THUMBNAIL_BYTES,
   MAX_UPLOAD_BYTES,
   type DocumentAnalyticsResponse,
+  type DocumentViewsResponse,
   type DocumentResponse,
   type DocumentsResponse,
   type DocumentSummary,
@@ -15,6 +16,7 @@ import {
 } from '@tracked-links/shared';
 import {
   loadDocumentReading,
+  loadDocumentViews,
   loadLinkStats,
   loadNotOpened,
   loadRecentViews,
@@ -33,7 +35,7 @@ import { DocumentModel } from '../models/Document';
 import { Link } from '../models/Link';
 import { View } from '../models/View';
 import { storage } from '../services/storage';
-import { documentLinksRouter } from './links';
+import { documentLinksRouter, viewsQuerySchema } from './links';
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -315,6 +317,16 @@ documentsRouter.get('/:id/analytics', async (req, res) => {
     links: links.map((link) => serializeLink(link, doc.pageCount, linkStats.get(link._id.toString()))),
     recentViews,
   };
+  res.json(body);
+});
+
+/** Every view of the document across its links, newest first, a page at a time ("See all" under Recent views). */
+documentsRouter.get('/:id/views', async (req, res) => {
+  const query = viewsQuerySchema.parse(req.query);
+  const doc = await findOwnedDocument(req.params.id, currentUserId(req));
+  const links = await Link.find({ documentId: doc._id }, { label: 1 }).lean();
+  const labels = new Map(links.map((link) => [link._id.toString(), link.label]));
+  const body: DocumentViewsResponse = await loadDocumentViews(doc._id, labels, query);
   res.json(body);
 });
 

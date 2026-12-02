@@ -253,6 +253,33 @@ describe('GET /links/:id/views', () => {
   });
 });
 
+describe('GET /documents/:id/views', () => {
+  const views = (query = '', token = owner.token) =>
+    request(app).get(`/documents/${documentId}/views${query}`).set('Authorization', `Bearer ${token}`);
+
+  it('pages through counted views across every link, newest first, with link labels', async () => {
+    const first = await views('?limit=3').expect(200);
+    expect(first.body.total).toBe(5);
+    expect(
+      first.body.views.map((view: { linkLabel: string; viewerEmail: string | null }) => [view.linkLabel, view.viewerEmail]),
+    ).toEqual([
+      ['TCS application', 'priya.s@example.com'],
+      ['LinkedIn bio', null],
+      ['TCS application', 'a.verma@example.com'],
+    ]);
+    expect(first.body.views[0]).toMatchObject({ linkId: tcs, maxPageReached: 4, pageCount: 4, totalDurationMs: 40_000 });
+
+    const second = await views(`?limit=3&cursor=${first.body.nextCursor}`).expect(200);
+    expect(second.body.views).toHaveLength(2);
+    expect(second.body.nextCursor).toBeNull();
+  });
+
+  it('is only for the owner', async () => {
+    const stranger = await signUp();
+    await views('', stranger.token).expect(404);
+  });
+});
+
 describe('GET /documents, not opened', () => {
   it('names the oldest active link nobody opened, ignoring expired and switched-off links', async () => {
     const res = await request(app).get('/documents').set('Authorization', `Bearer ${owner.token}`).expect(200);
