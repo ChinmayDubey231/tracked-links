@@ -1,50 +1,51 @@
 import type { ReactNode } from 'react';
-import { formatPercent, formatSeconds, type PageStat } from '@tracked-links/shared';
+import { formatSeconds, type PageStat } from '@tracked-links/shared';
 import { PageThumb } from '../../components/PageThumb';
-import { ReachBar } from '../../components/ReachBar';
+import { ReachMeter } from '../../components/ReachMeter';
 import styles from './DocumentPage.module.css';
 
 /**
- * One cell per page: the page, shaded by average active time, then its numbers and reach bar.
+ * One figure per page: the page shaded by average active time with a "Page N" tag, then the
+ * average in large type and the share of views that reached it.
  * `renderPage` supplies the page image; without one, a generic page stands in.
  */
 export function HeatmapGrid({ pages, renderPage }: { pages: PageStat[]; renderPage?: (page: number) => ReactNode }) {
   return (
-    <ol className={styles.heatmap} aria-label="Average active time and reach for each page">
+    <ol className={styles.pages} aria-label="Average active time and reach for each page">
       {pages.map((stat) => (
-        <li key={stat.page} className={styles.heatPage}>
-          <PageThumb image={renderPage?.(stat.page)} opacity={stat.heat} />
-          <span className={styles.heatStats}>
-            <span className={styles.heatSeconds}>{formatSeconds(stat.avgMs)}</span>
-            <span className={styles.heatLabel}>avg. active time</span>
-            <span className={styles.heatLabel}>
-              Page {stat.page} · {formatPercent(stat.reach)} reached
+        <li key={stat.page} className={styles.page}>
+          <div className={styles.pageThumbWrap}>
+            <PageThumb image={renderPage?.(stat.page)} opacity={stat.heat} className={styles.pageThumb} />
+            <span className={styles.pageTag}>Page {stat.page}</span>
+          </div>
+          <p className={styles.pageTime}>
+            {formatSeconds(stat.avgMs)}{' '}
+            <span className={styles.pageTimeUnit}>
+              avg<span className="visually-hidden"> active time</span>
             </span>
-            <ReachBar value={stat.reach} />
-          </span>
+          </p>
+          <ReachMeter value={stat.reach} suffix="reached" />
         </li>
       ))}
     </ol>
   );
 }
 
-const SWATCHES = [1, 2, 3, 4];
-
-/** "Average active time / page, 0s to 50s+", as in the design. */
+/** "0s ▬ 50s+ · reach": the shading scale and the reach bar's colour, for the card header. */
 export function HeatLegend() {
   return (
     <div className={styles.legend}>
-      <div className={styles.legendScale}>
-        <span>Average active time / page</span>
-        <span>0s</span>
-        <span className={styles.swatches} aria-hidden="true">
-          {SWATCHES.map((step) => (
-            <span key={step} className={styles.swatch} style={{ background: `var(--color-heat-${step})` }} />
-          ))}
-        </span>
-        <span>50s+</span>
-      </div>
-      <span>Darker = longer reading time. Teal bars = share of views reaching each page.</span>
+      <span className="visually-hidden">
+        Darker shading means more average active time on the page, from 0 seconds to 50 seconds or more. The green bar
+        under each page is the share of views that reached it.
+      </span>
+      <span aria-hidden="true">0s</span>
+      <span className={styles.legendScale} aria-hidden="true" />
+      <span aria-hidden="true">50s+</span>
+      <span className={styles.legendReach} aria-hidden="true">
+        <span className={styles.legendReachSwatch} />
+        reach
+      </span>
     </div>
   );
 }
