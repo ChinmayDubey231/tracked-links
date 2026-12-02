@@ -46,6 +46,8 @@
   --color-input-border: #ADB9C6;
   /* Figma: landing page Log in button border. */
   --color-brand-outline: #B9CEC5;
+  /* The solid ring behind the landing hero art. */
+  --color-brand-ring: #D6E4DE;
   --color-checkbox-border: #8A94A0;
 
   --color-brand: #176B58;
