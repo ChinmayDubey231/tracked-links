@@ -26,7 +26,10 @@ export function DemoButton({
   block,
   className,
   buttonClassName,
+  label = 'Try the demo',
 }: {
+  /** The button text, such as "Try the demo, no sign-up". */
+  label?: string;
   variant?: 'primary' | 'secondary';
   size?: 'md' | 'lg';
   block?: boolean;
@@ -71,7 +74,7 @@ export function DemoButton({
         className={buttonClassName}
         onClick={() => void start()}
       >
-        {busy ? 'Starting the demo…' : 'Try the demo'}
+        {busy ? 'Starting the demo…' : label}
       </Button>
       {slow && (
         <span className={styles.note} role="status">

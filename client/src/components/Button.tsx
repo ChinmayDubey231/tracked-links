@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from 'react';
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from 'react';
 import { Link, type LinkProps } from 'react-router';
 import { cx } from '../lib/cx';
 import styles from './Button.module.css';
@@ -43,6 +43,23 @@ export function Button({
 /** A router link styled as a button. */
 export function ButtonLink({ variant, size, block, className, ...rest }: StyleProps & LinkProps) {
   return <Link className={classes({ variant, size, block }, className)} {...rest} />;
+}
+
+/** A link to another site styled as a button. Opens in a new tab, and says so to screen readers. */
+export function ButtonAnchor({
+  variant,
+  size,
+  block,
+  className,
+  children,
+  ...rest
+}: StyleProps & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'target' | 'rel'> & { href: string }) {
+  return (
+    <a className={classes({ variant, size, block }, className)} target="_blank" rel="noreferrer" {...rest}>
+      {children}
+      <span className="visually-hidden"> (opens in a new tab)</span>
+    </a>
+  );
 }
 
 /** 18px icons for buttons, drawn with the text colour. */

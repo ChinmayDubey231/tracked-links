@@ -2,7 +2,7 @@ import { formatSeconds, heatOpacity } from '@tracked-links/shared';
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { Link } from 'react-router';
 import { AppFooter, FooterAnchor, FooterLink } from '../../components/AppFooter';
-import { ButtonLink } from '../../components/Button';
+import { ButtonAnchor, ButtonLink } from '../../components/Button';
 import { DemoButton } from '../../components/Demo';
 import { DataTable, type Column } from '../../components/DataTable';
 import { LogoMark } from '../../components/LogoMark';
@@ -31,31 +31,25 @@ const SAMPLE_PAGES = [
 ];
 
 const SECTIONS = [
-  { id: 'tracking', label: 'How it works' },
-  { id: 'links', label: 'Features' },
+  { id: 'how', label: 'How it works' },
   { id: 'privacy', label: 'Viewer privacy' },
+  { id: 'built', label: 'How it’s built' },
 ];
+
+/** The hero checklist: limits and promises from docs/spec.md, in plain words. */
+const HERO_FACTS = ['Viewers need no account', 'PDFs up to 10 MB', 'Idle tabs stop the clock', 'Links can’t be guessed'];
 
 const SHARE_PLACES = ['Email', 'LinkedIn', 'Job portals', 'WhatsApp', 'Referral forms', 'Your portfolio site'];
 
-/** Limits and timings from docs/spec.md, shown as the band of large numbers. */
-const FACTS = [
-  { value: '10 MB', text: 'largest PDF you can upload' },
-  { value: '60 s', text: 'of inactivity and the clock stops, so an open tab isn’t “reading”' },
-  { value: '5–10 s', text: 'between updates while someone is reading' },
-  { value: '10+', text: 'random characters in every link, so links can’t be guessed' },
-];
-
-type Tone = 'accent' | 'heat' | 'faint';
-
-const VIEW_LOG: { time: string; event: string; tone: Tone; detail: string; value: string; detailTone?: Tone; valueTone?: Tone }[] = [
-  { time: '11:42:03', event: 'view.started', tone: 'accent', detail: 'priya.s@example.com', value: 'desktop', valueTone: 'faint' },
-  { time: '11:42:51', event: 'page.read', tone: 'heat', detail: 'page 1', value: '48s' },
-  { time: '11:43:22', event: 'page.read', tone: 'heat', detail: 'page 2', value: '31s' },
-  { time: '11:43:38', event: 'page.read', tone: 'heat', detail: 'page 3', value: '16s' },
-  { time: '11:43:45', event: 'page.read', tone: 'heat', detail: 'page 4', value: '7s' },
-  { time: '11:43:45', event: 'view.ended', tone: 'accent', detail: '4 of 4 pages', value: '1m 42s' },
-  { time: '11:43:46', event: 'beacon', tone: 'faint', detail: 'final update saved', value: 'ok', detailTone: 'faint', valueTone: 'accent' },
+/** One reading session as events: names in the mint accent, values in amber, as in the mockup. */
+const VIEW_LOG = [
+  { time: '11:42:03', event: 'view.started', detail: 'priya.s@example.com', value: 'desktop' },
+  { time: '11:42:51', event: 'page.read', detail: 'page 1', value: '48s' },
+  { time: '11:43:22', event: 'page.read', detail: 'page 2', value: '31s' },
+  { time: '11:43:38', event: 'page.read', detail: 'page 3', value: '16s' },
+  { time: '11:43:45', event: 'page.read', detail: 'page 4', value: '7s' },
+  { time: '11:43:45', event: 'view.ended', detail: '4 of 4 pages', value: '1m 42s' },
+  { time: '11:43:46', event: 'beacon', detail: 'final update saved', value: 'ok' },
 ];
 
 const LINK_STATES = [
@@ -93,26 +87,23 @@ const LINK_COLUMNS: Column<SampleLink>[] = [
   { id: 'status', header: 'Status', width: '108px', cell: (link) => <StatusChip status={link.status} /> },
 ];
 
+/** Plain language here; the technical names are on the "How it’s built" cards. */
 const STEPS = [
   {
     title: 'Reader opens the link',
-    code: 'POST /v/:slug/access',
-    text: 'The view is created by the page’s own script, which preview bots don’t run. The file arrives through a link that expires in minutes.',
+    text: 'The view starts only when the page itself loads, so chat-app previews and bots don’t count.',
   },
   {
     title: 'Pages are timed on screen',
-    code: 'IntersectionObserver',
-    text: 'Only the page in view gains time, only while the tab is visible, and only until the reader goes idle.',
+    text: 'A page gains time only while it’s visible in an active tab, and stops when the reader goes idle.',
   },
   {
     title: 'Small updates as they read',
-    code: 'heartbeat every 5–10 s',
-    text: 'Each update adds only the new seconds, so nothing is double counted.',
+    text: 'Every 5–10 seconds the reader sends only the new seconds, so nothing is counted twice.',
   },
   {
     title: 'A final save on close',
-    code: 'navigator.sendBeacon',
-    text: 'The last stretch of reading is sent even as the tab closes, then it shows on your dashboard.',
+    text: 'The last stretch of reading is sent even as the tab closes, then shows on your dashboard.',
   },
 ];
 
@@ -125,10 +116,10 @@ const VIEWER_FACTS = [
 ];
 
 const STACK = [
-  { name: 'React and react-pdf', text: 'The reader and the dashboard, with pages rendered by pdf.js.' },
-  { name: 'Node and Express', text: 'JWT sign-in, upload checks and rate limits on every public route.' },
-  { name: 'MongoDB', text: 'One record per reading session, updated in place as time adds up.' },
-  { name: 'Private storage', text: 'Files are only ever served through short-lived signed links.' },
+  { name: 'React and react-pdf', text: 'The reader and the dashboard, with pages rendered by pdf.js.', code: 'IntersectionObserver' },
+  { name: 'Node and Express', text: 'JWT sign-in, upload checks and rate limits on every public route.', code: 'POST /v/:slug/access' },
+  { name: 'MongoDB', text: 'One record per reading session, updated in place as time adds up.', code: 'heartbeat every 5–10 s' },
+  { name: 'Private storage', text: 'Files are only ever served through short-lived signed links.', code: 'navigator.sendBeacon' },
 ];
 
 /** Heights in px of the stepped bars behind the closing call to action. */
@@ -196,12 +187,9 @@ function LandingHeader({ signedIn }: { signedIn: boolean }) {
             {signedIn ? (
               <ButtonLink to="/documents">Your documents</ButtonLink>
             ) : (
-              <>
-                <ButtonLink to="/login" variant="secondary" className={styles.headerSecondary}>
-                  Log in
-                </ButtonLink>
-                <ButtonLink to="/signup">Create an account</ButtonLink>
-              </>
+              <ButtonLink to="/login" variant="secondary" className={styles.headerSecondary}>
+                Log in
+              </ButtonLink>
             )}
           </div>
         </nav>
@@ -221,57 +209,39 @@ export default function LandingPage() {
 
       <main id="main" tabIndex={-1} className={styles.main}>
         <section className={styles.hero} aria-labelledby="hero-title">
-          <svg aria-hidden="true" className={styles.heroLines} viewBox="840 0 440 440" width="440" height="440">
-            <path d="M842 18L1222 430" opacity="0.4" />
-            <path d="M857 18L1237 430" opacity="0.18" />
-          </svg>
           <div className={cx('container', styles.heroInner)}>
-            <span className={styles.eyebrow}>
-              <span className={styles.eyebrowDot} aria-hidden="true" />
-              PDF tracking for your job search
-            </span>
-            <div className={styles.heroMain}>
-              <div className={styles.heroCopy}>
-                <h1 id="hero-title" className={styles.heroTitle}>
-                  See what happens <span className={styles.heroAccent}>after you hit send.</span>
-                </h1>
-                <p className={styles.heroLead}>Know which pages a recruiter read, and which ones they skipped.</p>
-                <div className={styles.heroActions}>
-                  <ButtonLink to={startTo} className={styles.cta}>
-                    <UploadIcon />
-                    {signedIn ? 'Go to your documents' : 'Start tracking your PDF'}
-                  </ButtonLink>
-                  {signedIn ? (
-                    <ButtonLink to="#tracking" variant="secondary" className={styles.cta} onClick={scrollToSection}>
-                      See how it works
-                    </ButtonLink>
-                  ) : (
-                    <DemoButton buttonClassName={styles.cta} />
-                  )}
-                </div>
-                <span className={styles.heroNote}>
-                  {signedIn ? 'Viewers don’t need an account.' : 'Viewers don’t need an account, and neither does the demo.'}
-                </span>
+            {/* One grid: on phones the art shrinks to sit beside the tagline, above the headline. */}
+            <div className={styles.heroGrid}>
+              <span className={styles.eyebrow}>PDF tracking for your job search</span>
+              <div className={styles.heroArtWrap}>
+                <span aria-hidden="true" className={styles.ring} />
+                <span aria-hidden="true" className={cx(styles.ring, styles.ringDashed)} />
+                <HeroArt className={styles.heroArt} />
               </div>
-              <HeroArt className={styles.heroArt} />
+              <h1 id="hero-title" className={styles.heroTitle}>
+                See what happens <span className={styles.heroAccent}>after you hit send.</span>
+              </h1>
+              <p className={styles.heroLead}>Know which pages a recruiter read, and which ones they skipped.</p>
+              <div className={styles.heroActions}>
+                <ButtonLink to={startTo} className={styles.cta}>
+                  <UploadIcon />
+                  {signedIn ? 'Go to your documents' : 'Start tracking your PDF'}
+                </ButtonLink>
+                {signedIn ? (
+                  <ButtonLink to="#how" variant="secondary" className={styles.cta} onClick={scrollToSection}>
+                    See how it works
+                  </ButtonLink>
+                ) : (
+                  <DemoButton label="Try the demo, no sign-up" className={styles.ctaWrap} buttonClassName={styles.cta} />
+                )}
+              </div>
+              <HeroFacts className={styles.heroFacts} />
             </div>
 
             <HeroSamples />
 
-            <ul className={styles.points}>
-              <li className={styles.point}>
-                <strong className={styles.pointTitle}>Tracking for job seekers</strong>
-                <span className={styles.pointText}>
-                  Share your résumé as a link and see which pages get read, and for how long.
-                </span>
-              </li>
-              <li className={styles.point}>
-                <strong className={styles.pointTitle}>Honest reading time</strong>
-                <span className={styles.pointText}>
-                  Time counts only while a page is on screen and the reader is active.
-                </span>
-              </li>
-            </ul>
+            {/* Phones: the checklist comes after the sample, so the sample follows the buttons. */}
+            <HeroFacts className={styles.heroFactsAfter} />
           </div>
         </section>
 
@@ -288,18 +258,7 @@ export default function LandingPage() {
           </ul>
         </section>
 
-        <section className={styles.band} aria-label="Limits and timings">
-          <ul className={cx('container', styles.facts)}>
-            {FACTS.map((fact) => (
-              <li key={fact.value} className={styles.fact}>
-                <span className={styles.factValue}>{fact.value}</span>
-                <span className={styles.factText}>{fact.text}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className={cx('container', styles.section)} aria-labelledby="pages-title">
+        <section id="how" className={cx('container', styles.section)} aria-labelledby="pages-title">
           <div className={styles.sectionIntro}>
             <h2 id="pages-title" className={styles.sectionTitle}>
               Every open, page by page. Not just a view count.
@@ -367,7 +326,6 @@ export default function LandingPage() {
                   {index + 1}
                 </span>
                 <h3 className={styles.stepTitle}>{step.title}</h3>
-                <code className={styles.code}>{step.code}</code>
                 <p className={styles.stepText}>{step.text}</p>
               </li>
             ))}
@@ -396,15 +354,30 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className={cx('container', styles.section, styles.stackSection)} aria-labelledby="stack-title">
-          <h2 id="stack-title" className={styles.stackTitle}>
-            Under the hood
-          </h2>
+        <section id="built" className={cx('container', styles.section, styles.stackSection)} aria-labelledby="stack-title">
+          <div className={styles.stackHead}>
+            <div className={styles.stackIntro}>
+              <h2 id="stack-title" className={styles.stackTitle}>
+                How it’s built
+              </h2>
+              <p className={styles.muted}>
+                An open-source TypeScript project, React on Vercel and Express on Render. For engineers who want to see
+                how the tracking works.
+              </p>
+            </div>
+            {GITHUB_URL && (
+              <ButtonAnchor href={GITHUB_URL} variant="dark">
+                <GitHubIcon />
+                View the code
+              </ButtonAnchor>
+            )}
+          </div>
           <ul className={styles.stack}>
             {STACK.map((item) => (
               <li key={item.name} className={styles.stackCard}>
                 <span className={styles.strong}>{item.name}</span>
                 <span className={styles.stackText}>{item.text}</span>
+                <code className={styles.code}>{item.code}</code>
               </li>
             ))}
           </ul>
@@ -420,9 +393,12 @@ export default function LandingPage() {
             <h2 id="closing-title" className={styles.closingTitle}>
               Send your next application with a link you can follow.
             </h2>
-            <Link to={startTo} className={styles.inverseButton}>
-              {signedIn ? 'Go to your documents' : 'Create an account'}
-            </Link>
+            <div className={styles.closingActions}>
+              <Link to={startTo} className={styles.inverseButton}>
+                {signedIn ? 'Go to your documents' : 'Create an account'}
+              </Link>
+              {!signedIn && <DemoButton className={styles.closingDemo} buttonClassName={styles.outlineOnDark} />}
+            </div>
           </div>
         </section>
       </main>
@@ -430,7 +406,7 @@ export default function LandingPage() {
       <AppFooter
         before={
           <>
-            <FooterLink to="#tracking" onClick={scrollToSection}>
+            <FooterLink to="#how" onClick={scrollToSection}>
               How it works
             </FooterLink>
             <FooterLink to="#privacy" onClick={scrollToSection}>
@@ -468,6 +444,30 @@ function MenuIcon({ open }: { open: boolean }) {
       ) : (
         <path d="M4 7h16M4 12h16M4 17h16" />
       )}
+    </svg>
+  );
+}
+
+/** The four hero promises, each with a check mark. */
+function HeroFacts({ className }: { className?: string }) {
+  return (
+    <ul className={cx(styles.facts, className)}>
+      {HERO_FACTS.map((fact) => (
+        <li key={fact} className={styles.factItem}>
+          <svg aria-hidden="true" className={styles.check} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 12l5 5 9-10" />
+          </svg>
+          {fact}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function GitHubIcon() {
+  return (
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z" />
     </svg>
   );
 }
@@ -523,26 +523,25 @@ function HeroSamples() {
 
   return (
     <figure className={styles.samples}>
-      <figcaption className={styles.samplesCaption}>
-        <span className={styles.samplesTitle}>Know what happens after you hit send</span>
-        <span className={styles.caption}>Sample data</span>
-      </figcaption>
+      <figcaption className={styles.samplesCaption}>From the dashboard · sample data</figcaption>
       <div className={styles.sampleCards}>
         <div ref={readRef} className={cx(styles.sampleCard, styles.sampleRead, play ? styles.play : styles.waiting)}>
           <div className={styles.sampleHead}>
-            <span className={styles.sampleTitle}>See how your resume is read</span>
+            <span className={styles.sampleHeadText}>
+              <span className={styles.sampleTitle}>See how your resume is read</span>
+              <span className={styles.sampleLabel}>TCS application · shared with priya.s@example.com</span>
+            </span>
             <span className={cx(styles.chipBrand, styles.finale)} style={delayStyle(HERO_FINALE)}>
               Read in full
             </span>
           </div>
-          <span className={styles.sampleLabel}>TCS application</span>
           <div className={styles.sampleStats}>
             <span className={styles.sampleStat}>
               <span className={styles.sampleNumber}>
                 <span aria-hidden="true">{formatSeconds(seconds * 1000)}</span>
                 <span className="visually-hidden">{formatSeconds(HERO_SECONDS * 1000)}</span>
               </span>
-              <span className={styles.sampleStatLabel}>Time spent reading</span>
+              <span className={styles.sampleStatLabel}>time spent reading</span>
             </span>
             <span className={styles.sampleStat}>
               <span className={styles.sampleNumber}>
@@ -553,11 +552,11 @@ function HeroSamples() {
                   {SAMPLE_PAGES.length} of {SAMPLE_PAGES.length}
                 </span>
               </span>
-              <span className={styles.sampleStatLabel}>Pages reached</span>
+              <span className={styles.sampleStatLabel}>pages reached</span>
             </span>
             <span className={styles.sampleStat}>
-              <span className={cx(styles.sampleNumber, styles.sampleNumberSmall)}>2 hours ago</span>
-              <span className={styles.sampleStatLabel}>Latest activity</span>
+              <span className={styles.sampleNumber}>2h ago</span>
+              <span className={styles.sampleStatLabel}>latest activity</span>
             </span>
           </div>
           <div role="img" aria-label="All 4 pages reached" className={styles.segments}>
@@ -568,20 +567,18 @@ function HeroSamples() {
               </span>
             ))}
           </div>
-          <div className={styles.sampleFoot}>
-            <span className={styles.muted}>Shared with priya.s@example.com</span>
-            <span className={cx(styles.sampleFootStrong, styles.finale)} style={delayStyle(HERO_FINALE)}>
-              All pages reached
-            </span>
-          </div>
         </div>
 
         <div className={cx(styles.sampleCard, styles.sampleFollow)}>
-          <span className={styles.sampleTitle}>Know when to follow up</span>
-          <span className={styles.sampleFollowLink}>Accenture application</span>
-          <span className={styles.chipPlain}>Not opened</span>
+          <div className={styles.sampleHead}>
+            <span className={styles.sampleHeadText}>
+              <span className={styles.sampleTitle}>Know when to follow up</span>
+              <span className={styles.sampleLabel}>Accenture application</span>
+            </span>
+            <span className={styles.chipPlain}>Not opened</span>
+          </div>
           <p className={styles.followText}>
-            Sent 3 days ago. Your resume hasn’t been opened yet — a good time to check in.
+            Sent 3 days ago. Your resume hasn’t been opened yet, so it’s a good time to check in.
           </p>
           {/* Looks like the dashboard's button, but this is an illustration, so it does nothing. */}
           <span aria-hidden="true" className={styles.fakeButton}>
@@ -663,9 +660,9 @@ function ViewLog() {
                 {index + 1}
               </span>
               <span className={styles.faint}>{entry.time}</span>
-              <span className={styles[entry.tone]}>{entry.event}</span>
-              <span className={entry.detailTone && styles[entry.detailTone]}>{entry.detail}</span>
-              <span className={entry.valueTone && styles[entry.valueTone]}>{entry.value}</span>
+              <span className={styles.accent}>{entry.event}</span>
+              <span>{entry.detail}</span>
+              <span className={styles.heat}>{entry.value}</span>
             </li>
           ))}
         </ol>
