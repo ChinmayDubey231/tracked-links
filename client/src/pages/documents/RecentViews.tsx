@@ -15,7 +15,8 @@ function ViewItem({ view }: { view: RecentView }) {
       <span className={styles.recentText}>
         <span className={cx(styles.who, !view.viewerEmail && styles.noEmail)}>{view.viewerEmail ?? 'No email given'}</span>
         <span className={styles.recentMeta}>
-          {view.linkLabel} · {recentWhen(view.startedAt)}
+          <span className={styles.recentLink}>{view.linkLabel}</span>
+          <span className={styles.recentWhen}> · {recentWhen(view.startedAt)}</span>
         </span>
       </span>
       <span className={styles.recentDuration}>

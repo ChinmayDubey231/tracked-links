@@ -414,7 +414,8 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-3);
-  align-items: end;
+  /* Top, so the numbers stay level when a label wraps on phones. */
+  align-items: start;
 }
 
 .sampleStat {
