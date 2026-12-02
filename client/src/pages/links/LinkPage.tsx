@@ -7,13 +7,14 @@ import {
   deviceLabel,
   formatDuration,
   latestViewSentence,
-  linkSettingsSummary,
+  linkSettingChips,
   notOpenedDetail,
   openedAt,
   relativeTime,
   relativeTimeInSentence,
   VIEWS_PAGE_SIZE,
   type LinkDetailResponse,
+  type LinkSummary,
   type ViewRow,
 } from '@tracked-links/shared';
 import { Button, ButtonLink } from '../../components/Button';
@@ -26,9 +27,11 @@ import { StatTile } from '../../components/StatTile';
 import { ErrorState, FormAlert, LoadingState } from '../../components/States';
 import { ReadingChip } from '../../components/StatusChip';
 import { SubHeader } from '../../components/SubHeader';
+import { Switch } from '../../components/Switch';
 import { useLinkViews } from '../../lib/analytics';
 import { errorMessage } from '../../lib/api';
 import { shareUrl } from '../../lib/config';
+import { cx } from '../../lib/cx';
 import { useLink, useUpdateLink } from '../../lib/links';
 import { usePageTitle } from '../../lib/usePageTitle';
 import docStyles from '../documents/DocumentsPage.module.css';
@@ -43,27 +46,16 @@ export function linkViewsHeadline(views: number, uniqueViewers: number): string 
 /** The PagesReachedMeter draws blocks up to 8 pages, a bar above that. */
 const MAX_BLOCK_PAGES = 8;
 
-/** The "Link is on" switch from the Link views screen. */
+/** "Link is on": switches the link off and on, showing the new state straight away. */
 function ActiveSwitch({ data }: { data: LinkDetailResponse }) {
   const update = useUpdateLink(data.link.id);
-  const inputId = useId();
   const checked = update.isPending ? Boolean(update.variables?.isActive) : data.link.isActive;
 
   return (
     <div className={styles.switchWrap}>
-      <div className={styles.switch}>
-        <input
-          id={inputId}
-          type="checkbox"
-          className={styles.switchInput}
-          checked={checked}
-          disabled={update.isPending}
-          onChange={(event) => update.mutate({ isActive: event.target.checked })}
-        />
-        <label htmlFor={inputId} className={styles.switchLabel}>
-          Link is on
-        </label>
-      </div>
+      <Switch checked={checked} busy={update.isPending} onChange={(isActive) => update.mutate({ isActive })}>
+        {checked ? 'Link is on' : 'Link is off'}
+      </Switch>
       {update.isError && <FormAlert>{errorMessage(update.error)}</FormAlert>}
     </div>
   );
@@ -71,7 +63,7 @@ function ActiveSwitch({ data }: { data: LinkDetailResponse }) {
 
 /** Under the headline: the reading chip, then who read what most recently (or a follow-up prompt). */
 function StatusLine({ data }: { data: LinkDetailResponse }) {
-  const { link, latestView, document } = data;
+  const { link, latestView } = data;
   let text: string;
   // The latest reader may have read an earlier, since-replaced version with a different page count.
   if (latestView) text = latestViewSentence(latestView, latestView.pageCount);
@@ -79,21 +71,74 @@ function StatusLine({ data }: { data: LinkDetailResponse }) {
   else text = `Sent ${relativeTimeInSentence(link.createdAt)}. No one opened it.`;
 
   return (
-    <div className={styles.statusRow}>
+    <p className={styles.statusRow}>
       <ReadingChip reading={link.reading} />
       <span className={styles.statusText}>{text}</span>
-    </div>
+    </p>
+  );
+}
+
+/** The share URL to copy, with the link's settings as chips underneath. */
+function ShareCard({ link }: { link: LinkSummary }) {
+  const inputId = useId();
+  const url = shareUrl(link.slug);
+  return (
+    <section className={styles.share} aria-label="Share">
+      <label htmlFor={inputId} className={styles.shareLabel}>
+        Share link
+      </label>
+      <div className={styles.shareRow}>
+        <input
+          id={inputId}
+          className={styles.shareInput}
+          type="text"
+          readOnly
+          value={url}
+          spellCheck={false}
+          onFocus={(event) => event.currentTarget.select()}
+        />
+        <CopyButton text={url} variant="primary" size="lg" icon label="Copy link" className={styles.shareCopy} />
+      </div>
+      <ul className={styles.settingChips} aria-label="Link settings">
+        {linkSettingChips(link).map((chip) => (
+          <li key={chip.text} className={cx(styles.settingChip, chip.on && styles.settingOn)}>
+            {chip.text}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const DEVICE_NAMES: Record<string, string> = { Desktop: 'Desktop', Mobile: 'Phone', Tablet: 'Tablet' };
+
+/** A monitor, phone or tablet outline for the device column. */
+function DeviceIcon({ device }: { device: string | null }) {
+  if (!device || !DEVICE_NAMES[device]) return null;
+  return (
+    <svg className={styles.deviceIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      {device === 'Desktop' ? (
+        <>
+          <rect x="3" y="4" width="18" height="12" rx="2" />
+          <path d="M8 20h8M12 16v4" />
+        </>
+      ) : device === 'Tablet' ? (
+        <>
+          <rect x="5" y="2" width="14" height="20" rx="2" />
+          <path d="M11 18h2" />
+        </>
+      ) : (
+        <>
+          <rect x="7" y="2" width="10" height="20" rx="2" />
+          <path d="M11 18h2" />
+        </>
+      )}
+    </svg>
   );
 }
 
 /** Each view's page meter counts the pages of the version it read. */
 const VIEW_COLUMNS: Column<ViewRow>[] = [
-  {
-    id: 'opened',
-    header: 'Opened',
-    width: '16%',
-    cell: (view) => <span className={styles.nowrap}>{openedAt(view.startedAt)}</span>,
-  },
   {
     id: 'viewer',
     header: 'Viewer',
@@ -105,23 +150,37 @@ const VIEW_COLUMNS: Column<ViewRow>[] = [
       ),
   },
   {
+    id: 'opened',
+    header: 'Opened',
+    width: '17%',
+    cell: (view) => <span className={styles.opened}>{openedAt(view.startedAt)}</span>,
+  },
+  {
     id: 'pages',
     header: 'Pages reached',
-    width: '16%',
+    width: '17%',
     cell: (view) => <PagesReachedMeter reached={view.maxPageReached} total={view.pageCount} />,
   },
   {
     id: 'duration',
     header: 'Duration',
     align: 'right',
-    width: '13%',
+    width: '12%',
     cell: (view) => <span className={styles.duration}>{formatDuration(view.totalDurationMs)}</span>,
   },
   {
     id: 'device',
     header: 'Device',
     width: '22%',
-    cell: (view) => <span className={styles.device}>{deviceLabel(view)}</span>,
+    cell: (view) => (
+      <span className={styles.device}>
+        <DeviceIcon device={view.device} />
+        {view.device && DEVICE_NAMES[view.device] && (
+          <span className="visually-hidden">{DEVICE_NAMES[view.device]}, </span>
+        )}
+        {deviceLabel(view)}
+      </span>
+    ),
   },
 ];
 
@@ -154,12 +213,17 @@ function ViewsTable({ linkId, total, pageCount }: { linkId: string; total: numbe
   return (
     <>
       <DataTable
+        heading={
+          <>
+            Views <span className={styles.count}>· {shownOf}</span>
+          </>
+        }
         caption="Views of this link, newest first"
         columns={VIEW_COLUMNS}
         rows={rows}
         rowKey={(view) => view.id}
-        minWidth={760}
-        density="regular"
+        minWidth={780}
+        density="compact"
       />
       <div className={styles.tableFooter}>
         <span className={styles.tableHint}>
@@ -177,8 +241,8 @@ function ViewsTable({ linkId, total, pageCount }: { linkId: string; total: numbe
 }
 
 /**
- * /links/:id, Link views (design/screens/link-views.html plus the 2026-11-14 canvas):
- * the link's settings, its reading status, summary numbers and every view.
+ * /links/:id, the Link page (2026-12 redesign): the headline and reading status, the share URL
+ * with the link's settings, summary numbers and every view.
  */
 export default function LinkPage() {
   const { id } = useParams();
@@ -215,17 +279,11 @@ export default function LinkPage() {
     );
   } else {
     const { link, uniqueViewers, reachedLastPage, document } = query.data;
-    const url = shareUrl(link.slug);
     content = (
       <>
         <div className={styles.linkHead}>
           <h1 className={docStyles.title}>{linkViewsHeadline(link.views, uniqueViewers)}</h1>
           <StatusLine data={query.data} />
-          <div className={styles.urlRow}>
-            <span className={styles.url}>{url}</span>
-            <CopyButton text={url} label="Copy link" />
-          </div>
-          <p className={docStyles.subtitle}>{linkSettingsSummary(link)}</p>
         </div>
         {link.status !== 'active' && (
           <p className={styles.notice} role="status">
@@ -234,14 +292,14 @@ export default function LinkPage() {
               : 'This link has expired. Anyone who opens it is told to ask you for a new one. Choose a later date in Edit settings to open it again.'}
           </p>
         )}
+        <ShareCard link={link} />
         <div className={styles.tiles}>
-          <StatTile size="lg" value={formatDuration(link.avgReadMs)} label="average reading time" />
+          <StatTile value={formatDuration(link.avgReadMs)} label="average reading time" />
           <StatTile
-            size="lg"
             value={link.views > 0 ? `${reachedLastPage} of ${link.views}` : '—'}
             label={link.views === 1 ? 'view reached the last page' : 'views reached the last page'}
           />
-          <StatTile size="lg" value={link.lastViewedAt ? relativeTime(link.lastViewedAt) : 'Not yet'} label="last opened" />
+          <StatTile value={link.lastViewedAt ? relativeTime(link.lastViewedAt) : 'Not yet'} label="last opened" />
         </div>
         <ViewsTable linkId={link.id} total={link.views} pageCount={document.pageCount} />
       </>
