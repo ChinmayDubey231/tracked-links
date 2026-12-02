@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router';
 import { Button } from '../../components/Button';
+import { PasswordField } from '../../components/PasswordField';
 import { FormAlert } from '../../components/States';
 import { TextField } from '../../components/TextField';
 import { ApiError, errorMessage } from '../../lib/api';
@@ -74,13 +75,11 @@ export default function LoginPage() {
           onChange={(event) => setEmail(event.target.value)}
           error={errors.email}
         />
-        <TextField
+        <PasswordField
           id={IDS.password}
           label="Password"
-          type="password"
           name="password"
           autoComplete="current-password"
-          placeholder="At least 8 characters"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           error={errors.password}

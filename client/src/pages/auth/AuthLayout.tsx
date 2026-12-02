@@ -4,13 +4,15 @@ import { DemoButton } from '../../components/Demo';
 import { LogoMark } from '../../components/LogoMark';
 import styles from './AuthLayout.module.css';
 
-/** Sample heat values for the illustration on the right. */
+/** Sample reading times for the illustration: each page shaded with a step of the amber heat scale. */
 const SAMPLE_PAGES = [
-  { seconds: '48s', opacity: 0.6 },
-  { seconds: '31s', opacity: 0.38 },
-  { seconds: '16s', opacity: 0.2 },
-  { seconds: '7s', opacity: 0.08 },
+  { page: 1, seconds: '48s', heat: 4 },
+  { page: 2, seconds: '31s', heat: 3 },
+  { page: 3, seconds: '16s', heat: 2 },
+  { page: 4, seconds: '7s', heat: 1 },
 ];
+
+const heatBackground = (step: number) => ({ background: `var(--color-heat-${step})` });
 
 /**
  * Two-column layout shared by Log in and Sign up: the form on the left, the pitch on the right.
@@ -44,6 +46,21 @@ export function AuthLayout({
 
   return (
     <div className={styles.page}>
+      {/* Narrow screens: a slim strip above the form instead of the pitch panel under it. */}
+      <header className={styles.strip}>
+        <Link to="/" className={styles.stripBrand}>
+          <LogoMark />
+          Tracked Links
+        </Link>
+        <p className={styles.stripPitch}>
+          <span className={styles.stripPages} aria-hidden="true">
+            {SAMPLE_PAGES.map((page) => (
+              <span key={page.page} className={styles.stripPage} style={heatBackground(page.heat)} />
+            ))}
+          </span>
+          See what happens after you hit send.
+        </p>
+      </header>
       <main id="main" tabIndex={-1} className={styles.formSide}>
         <div className={styles.inner}>
           <Link to="/" className={styles.brand}>
@@ -56,10 +73,13 @@ export function AuthLayout({
               <p className={styles.subtitle}>{subtitle}</p>
             </div>
             {children}
+            <span className={styles.or}>or</span>
             <div className={styles.demo}>
-              <span className={styles.or}>or</span>
-              <DemoButton block size="lg" />
-              <span className={styles.demoHint}>A sample account with fictional documents. No sign-up; it’s deleted after 24 hours.</span>
+              <div className={styles.demoText}>
+                <p className={styles.demoTitle}>Just looking around?</p>
+                <p className={styles.demoHint}>See a sample dashboard in one click. No sign-up; deleted after 24 hours.</p>
+              </div>
+              <DemoButton className={styles.demoAction} buttonClassName={styles.demoButton} />
             </div>
             <p className={styles.switch}>{footer}</p>
           </div>
@@ -71,11 +91,14 @@ export function AuthLayout({
         </h2>
         <div className={styles.pages} aria-hidden="true">
           {SAMPLE_PAGES.map((page) => (
-            <div key={page.seconds} className={styles.pageItem}>
-              <div className={styles.pagePaper}>
-                <div className={styles.pageHeat} style={{ opacity: page.opacity }} />
+            <div key={page.page} className={styles.pageItem}>
+              <div className={styles.pagePaper} style={heatBackground(page.heat)}>
+                <span className={styles.sketchHeading} />
+                <span className={styles.sketchLine} />
+                <span className={styles.sketchLine} />
               </div>
               <span className={styles.pageSeconds}>{page.seconds}</span>
+              <span className={styles.pageNumber}>Page {page.page}</span>
             </div>
           ))}
         </div>
