@@ -1,0 +1,157 @@
+/* Help (2026-12 redesign, mockup Help.html) and the 404 page's buttons. */
+
+.muted {
+  margin-top: var(--space-2);
+  color: var(--color-muted);
+}
+
+/* Getting started on the left, common questions on the right; stacks on narrow screens. */
+.help {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-10);
+}
+
+.helpIntro {
+  flex: 1 1 300px;
+  max-width: 380px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.helpTitle {
+  font-weight: 700;
+  font-size: 36px;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.step {
+  display: flex;
+  gap: 14px;
+  padding: 14px var(--space-4);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.stepNumber {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-brand-tint);
+  color: var(--color-brand-on-tint);
+  font-weight: 700;
+  font-size: var(--text-small);
+  display: grid;
+  place-items: center;
+}
+
+.stepTitle {
+  display: block;
+}
+
+.stepBody {
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+
+.stuck {
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+
+.faq {
+  flex: 2 1 520px;
+  min-width: 0;
+}
+
+.faqTitle {
+  margin-bottom: var(--space-3);
+  font-weight: 700;
+  font-size: var(--text-card-title);
+}
+
+.faqList {
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.faqItem {
+  padding: 0 22px;
+}
+
+.faqItem + .faqItem {
+  border-top: 1px solid var(--color-rule);
+}
+
+/* The whole question row toggles its answer; the chevron turns when open. */
+.faqQuestion {
+  min-height: var(--touch-target);
+  padding: 18px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.faqQuestion::-webkit-details-marker {
+  display: none;
+}
+
+.faqQuestion:hover {
+  color: var(--color-brand-text);
+}
+
+.faqChevron {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--color-muted);
+  transition: transform 150ms ease;
+}
+
+.faqItem[open] .faqChevron {
+  transform: rotate(180deg);
+}
+
+.faqAnswer {
+  max-width: 64ch;
+  margin: -6px 0 18px;
+  color: var(--color-muted);
+}
+
+/* 404 */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+@media (max-width: 480px) {
+  .faqItem {
+    padding: 0 var(--space-4);
+  }
+
+  .helpTitle {
+    font-size: 32px;
+  }
+}
