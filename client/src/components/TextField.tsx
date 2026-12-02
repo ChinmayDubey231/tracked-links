@@ -8,9 +8,11 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'si
   error?: string | null;
   /** Bigger text, as in the New link label field. */
   large?: boolean;
+  /** A small button inside the right end of the input, such as Show for a password. */
+  action?: ReactNode;
 }
 
-export function TextField({ label, hint, error, large, id, className, ...rest }: TextFieldProps) {
+export function TextField({ label, hint, error, large, action, id, className, ...rest }: TextFieldProps) {
   const autoId = useId();
   const inputId = id ?? autoId;
   const hintId = `${inputId}-hint`;
@@ -22,13 +24,16 @@ export function TextField({ label, hint, error, large, id, className, ...rest }:
       <label htmlFor={inputId} className={styles.label}>
         {label}
       </label>
-      <input
-        id={inputId}
-        className={cx(styles.input, large && styles.large, error && styles.invalid)}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        {...rest}
-      />
+      <div className={cx(styles.inputWrap, Boolean(action) && styles.withAction)}>
+        <input
+          id={inputId}
+          className={cx(styles.input, large && styles.large, error && styles.invalid)}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          {...rest}
+        />
+        {action && <span className={styles.action}>{action}</span>}
+      </div>
       {hint && (
         <span id={hintId} className={styles.hint}>
           {hint}
