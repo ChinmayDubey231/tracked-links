@@ -98,6 +98,15 @@ describe('whenAwake', () => {
     expect(calls('/auth/login')).toBe(1);
   });
 
+  it('asks a host that keeps refusing only a handful of times', async () => {
+    answer({ '/auth/login': [blocked], '/health': [blocked] });
+    const result = expect(login()).rejects.toMatchObject({ code: 'asleep' });
+    await vi.advanceTimersByTimeAsync(WAKE_LIMIT_MS);
+    await result;
+    expect(calls('/health')).toBe(5);
+    expect(calls('/auth/login')).toBe(1);
+  });
+
   it('fails straight away when the device is offline', async () => {
     vi.stubGlobal('navigator', { onLine: false });
     answer({ '/auth/login': [blocked] });
