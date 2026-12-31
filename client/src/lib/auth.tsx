@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import type { AuthResponse, MeResponse, PublicUser } from '@tracked-links/shared';
 import { api, getToken, onAccountChangeInOtherTab, onUnauthorized, setToken } from './api';
+import { whenAwake, type WakeOptions } from './wake';
 import { LoadingState } from '../components/States';
 
 type Status = 'loading' | 'authenticated' | 'anonymous';
@@ -10,7 +11,8 @@ type Status = 'loading' | 'authenticated' | 'anonymous';
 interface AuthContextValue {
   status: Status;
   user: PublicUser | null;
-  login: (email: string, password: string) => Promise<void>;
+  /** Waits for the API when it is asleep (lib/wake.ts). */
+  login: (email: string, password: string, options?: WakeOptions) => Promise<void>;
   signup: (name: string, email: string, password: string) => Promise<void>;
   /** Starts a demo sandbox: a copy of the sample account, deleted after 24 hours. */
   startDemo: () => Promise<void>;
@@ -73,8 +75,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback(
-    async (email: string, password: string) => {
-      finish(await api<AuthResponse>('/auth/login', { method: 'POST', body: { email, password }, auth: false }));
+    async (email: string, password: string, options: WakeOptions = {}) => {
+      const send = () =>
+        api<AuthResponse>('/auth/login', {
+          method: 'POST',
+          body: { email, password },
+          auth: false,
+          signal: options.signal,
+        });
+      finish(await whenAwake(send, options));
     },
     [finish],
   );

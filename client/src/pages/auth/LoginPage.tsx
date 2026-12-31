@@ -1,8 +1,8 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router';
 import { Button } from '../../components/Button';
 import { PasswordField } from '../../components/PasswordField';
-import { FormAlert } from '../../components/States';
+import { FormAlert, FormNotice } from '../../components/States';
 import { TextField } from '../../components/TextField';
 import { ApiError, errorMessage } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
@@ -22,6 +22,11 @@ export default function LoginPage() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [waking, setWaking] = useState(false);
+
+  // Leaving the page cancels a log-in that is still waiting, so it can't sign the visitor in later on.
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,12 +38,15 @@ export default function LoginPage() {
       return;
     }
 
+    const controller = new AbortController();
+    request.current = controller;
     setSubmitting(true);
     try {
       // On success the route's redirect wrapper sends the user on to ?next= or /documents.
-      await login(email.trim(), password);
+      await login(email.trim(), password, { signal: controller.signal, onWaiting: () => setWaking(true) });
       clearDraftEmail();
     } catch (error) {
+      if (controller.signal.aborted) return;
       if (error instanceof ApiError && Object.keys(error.fields).length > 0) {
         setErrors(error.fields);
         focusFirstError(error.fields, IDS);
@@ -46,6 +54,7 @@ export default function LoginPage() {
         setFormError(errorMessage(error));
       }
       setSubmitting(false);
+      setWaking(false);
     }
   }
 
@@ -85,6 +94,14 @@ export default function LoginPage() {
           error={errors.password}
         />
         {formError && <FormAlert>{formError}</FormAlert>}
+        <FormNotice>
+          {waking && (
+            <>
+              <strong>Waking the server…</strong> It sleeps when no one has used it for a while. This can take about a
+              minute, so keep this page open.
+            </>
+          )}
+        </FormNotice>
         <Button type="submit" size="lg" block loading={submitting}>
           Log in
         </Button>

@@ -48,6 +48,23 @@
   color: var(--color-muted);
 }
 
+/* Inline progress message for forms */
+.notice {
+  border: 1px solid var(--color-brand-tint-border);
+  background: var(--color-brand-tint);
+  color: var(--color-brand-on-tint);
+  border-radius: var(--radius-control);
+  padding: var(--space-3) 14px;
+  font-size: var(--text-small);
+}
+
+/* Empty: takes no room and adds no gap to the form, but stays there for screen readers (display: none would not). */
+.notice:empty {
+  position: absolute;
+  border: 0;
+  padding: 0;
+}
+
 /* Inline alert for forms */
 .alert {
   border: 1px solid var(--color-error);
