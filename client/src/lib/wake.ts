@@ -8,8 +8,9 @@ import { api, ApiError } from './api';
 /** How long to keep trying. Waking usually takes 40 to 60 seconds, and has taken 90. */
 export const WAKE_LIMIT_MS = 90_000;
 /**
- * Pause between checks. Keep it long: after 18 checks 5 seconds apart, the host's edge was answering 429
- * with a browser challenge, which a fetch can't pass, so logging in stayed blocked for a while longer.
+ * Pause between checks. The host sometimes refuses to wake the API, answering 429 or 502 at once, and its
+ * edge can then answer with a browser challenge, which a fetch can't pass, for the best part of a minute.
+ * Checking every 5 seconds didn't get past that when tested, so keep the checks few.
  */
 export const CHECK_EVERY_MS = 20_000;
 /** A request with no answer after this long is probably waiting for the API to wake. */
